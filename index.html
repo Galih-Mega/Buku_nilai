@@ -9,6 +9,38 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- SheetJS (XLSX) CDN untuk Ekspor Excel (.xlsx) Asli yang Rapi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- Firebase (Auth + Firestore) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUq5eSWuEugKEQhldsSm4zVsWTzzYhGnc",
+            authDomain: "buku-nilai-sd-8a039.firebaseapp.com",
+            projectId: "buku-nilai-sd-8a039",
+            storageBucket: "buku-nilai-sd-8a039.firebasestorage.app",
+            messagingSenderId: "219413033891",
+            appId: "1:219413033891:web:76980d251e0e4c60df2016"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app), db = getFirestore(app);
+        const kid = k => encodeURIComponent(k);
+        // Struktur: users/{uid}/data/settings  &  users/{uid}/classes/{kelas_rombel}  (isi disimpan sebagai teks JSON)
+        window.FB = {
+            onAuth: cb => onAuthStateChanged(auth, cb),
+            google: () => signInWithPopup(auth, new GoogleAuthProvider()),
+            login: (e, p) => signInWithEmailAndPassword(auth, e, p),
+            register: (e, p) => createUserWithEmailAndPassword(auth, e, p),
+            reset: e => sendPasswordResetEmail(auth, e),
+            logout: () => signOut(auth),
+            async getSettings(uid) { const d = await getDoc(doc(db, 'users', uid, 'data', 'settings')); return d.exists() ? d.data().json : null; },
+            async getClasses(uid) { const out = {}; (await getDocs(collection(db, 'users', uid, 'classes'))).forEach(d => { out[d.data().key] = d.data().json; }); return out; },
+            setSettings: (uid, json) => setDoc(doc(db, 'users', uid, 'data', 'settings'), { json, updatedAt: Date.now() }),
+            setClass: (uid, key, json) => setDoc(doc(db, 'users', uid, 'classes', kid(key)), { key, json, updatedAt: Date.now() }),
+            delClass: (uid, key) => deleteDoc(doc(db, 'users', uid, 'classes', kid(key)))
+        };
+    </script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -176,6 +208,7 @@
                     <select id="grade-select" aria-label="Kelas" class="appearance-none bg-slate-800 hover:bg-slate-700/80 text-white text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
                     <select id="rombel-select" aria-label="Rombel" class="appearance-none bg-slate-800 hover:bg-slate-700/80 text-white text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
                     <button id="btn-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">⚙ Profil & Kelas</button>
+                    <button id="btn-account" type="button" onclick="accountClick()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition max-w-[15rem] truncate"></button>
                     <!-- Dropdown Semester -->
                     <div class="relative">
                         <label for="semester-select" class="sr-only">Pilih Semester</label>
@@ -591,6 +624,23 @@
     <!-- ===================================================================== -->
     <!-- MODAL 3: KONFIRMASI RESET / HAPUS                                     -->
     <!-- ===================================================================== -->
+    <div id="auth-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900 p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
+            <div class="text-center mb-4"><div class="text-3xl">📒</div><h2 class="text-lg font-bold text-slate-900">Buku Nilai Digital SD</h2>
+                <p class="text-xs text-slate-500 mt-1">Masuk agar data tersimpan aman di akun Anda dan bisa dibuka dari perangkat mana pun.</p></div>
+            <p id="auth-busy" class="hidden text-center text-sm text-slate-600 py-6"></p>
+            <div id="auth-form" class="space-y-3">
+                <button type="button" onclick="authGoogle()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 hover:bg-slate-50">Masuk dengan Google</button>
+                <div class="flex items-center gap-2 text-xs text-slate-400"><span class="flex-1 border-t border-slate-200"></span>atau<span class="flex-1 border-t border-slate-200"></span></div>
+                <input id="auth-email" type="email" placeholder="Email" autocomplete="username" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input id="auth-pass" type="password" placeholder="Kata sandi (minimal 6 karakter)" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <div class="flex gap-2"><button type="button" onclick="authEmail('login')" class="flex-1 px-3 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Masuk</button><button type="button" onclick="authEmail('register')" class="flex-1 px-3 py-2 rounded-xl text-sm font-semibold border border-slate-300 text-slate-800 hover:bg-slate-50">Daftar Baru</button></div>
+                <button type="button" onclick="authReset()" class="text-xs text-blue-600 underline">Lupa kata sandi?</button>
+                <p id="auth-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2"></p>
+                <button type="button" onclick="startLocal()" class="w-full text-xs text-slate-500 underline pt-1">Lanjut tanpa login (data hanya di browser ini)</button>
+            </div>
+        </div>
+    </div>
     <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0"><h3 class="text-base font-bold">Profil Sekolah, Kelas & Rombel</h3><button type="button" onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button></div>
@@ -878,6 +928,134 @@
             save(json) { localStorage.setItem(STORAGE_KEY, json); }
         };
 
+        // ---- Sinkronisasi Firebase (login + Firestore). Tanpa login, data tetap di localStorage browser ----
+        const CLOUD = { uid: null, email: '', local: false, synced: {}, timer: null, busy: false, pending: false };
+        const blankMeta = () => ({ ...DEFAULT_META, schoolName: '', teacherName: '', teacherNip: '', principalName: '', principalNip: '', cityDate: '', gov1: '', gov2: '', schoolAddress: '', npsn: '', logo: '' });
+        function startBlank() {
+            appState = {
+                activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
+                rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
+                meta: blankMeta(), classes: {}, students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: []
+            };
+            loadClassData();
+        }
+        const $id = i => document.getElementById(i);
+        function showAuth() { $id('auth-overlay').classList.remove('hidden'); $id('auth-overlay').classList.add('flex'); }
+        function hideAuth() { $id('auth-overlay').classList.add('hidden'); $id('auth-overlay').classList.remove('flex'); }
+        function authBusy(msg) { showAuth(); $id('auth-busy').textContent = msg; $id('auth-busy').classList.remove('hidden'); $id('auth-form').classList.add('hidden'); }
+        function setAuthError(m) { const e = $id('auth-error'); e.textContent = m || ''; e.classList.toggle('hidden', !m); }
+        function showLogin(err) { showAuth(); $id('auth-busy').classList.add('hidden'); $id('auth-form').classList.remove('hidden'); setAuthError(err); }
+        const AUTH_ERR = {
+            'auth/invalid-credential': 'Email atau kata sandi salah.', 'auth/wrong-password': 'Email atau kata sandi salah.', 'auth/user-not-found': 'Email atau kata sandi salah.',
+            'auth/invalid-email': 'Format email tidak valid.', 'auth/email-already-in-use': 'Email sudah terdaftar. Silakan klik Masuk.',
+            'auth/weak-password': 'Kata sandi terlalu lemah (minimal 6 karakter).', 'auth/too-many-requests': 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.',
+            'auth/operation-not-allowed': 'Metode login ini belum diaktifkan di Firebase Console (Authentication → Sign-in method).',
+            'auth/unauthorized-domain': 'Domain situs ini belum ditambahkan di Firebase (Authentication → Settings → Authorized domains).',
+            'auth/network-request-failed': 'Koneksi internet bermasalah.'
+        };
+        const authMsg = e => AUTH_ERR[e && e.code] || ('Terjadi kesalahan: ' + ((e && e.message) || e));
+        async function authGoogle() {
+            try { await FB.google(); } catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e && e.code)) setAuthError(authMsg(e)); }
+        }
+        async function authEmail(mode) {
+            const em = $id('auth-email').value.trim(), pw = $id('auth-pass').value;
+            if (!em || !pw) { setAuthError('Isi email dan kata sandi.'); return; }
+            setAuthError('');
+            try { mode === 'register' ? await FB.register(em, pw) : await FB.login(em, pw); } catch (e) { setAuthError(authMsg(e)); }
+        }
+        async function authReset() {
+            const em = $id('auth-email').value.trim();
+            if (!em) { setAuthError('Isi email dulu, lalu klik "Lupa kata sandi?".'); return; }
+            try { await FB.reset(em); setAuthError('Tautan reset kata sandi telah dikirim ke ' + em + '.'); } catch (e) { setAuthError(authMsg(e)); }
+        }
+        function renderAccount() {
+            const b = $id('btn-account');
+            if (!window.FB) { b.classList.add('hidden'); return; }
+            b.textContent = CLOUD.uid ? `☁ ${CLOUD.email} • Keluar` : '☁ Masuk / Sinkron';
+        }
+        function setSync(html) { const e = $id('save-status'); if (e) e.innerHTML = html; }
+        function startLocal() {
+            CLOUD.uid = null; CLOUD.local = true;
+            loadState(); hideAuth(); renderAll(); renderAccount();
+        }
+        function initAuthFlow() {
+            if (!window.FB) { startLocal(); return; }
+            authBusy('Memeriksa sesi login…');
+            FB.onAuth(async user => {
+                if (user) { await enterCloud(user); return; }
+                if (CLOUD.uid) { CLOUD.uid = null; startBlank(); renderAll(); renderAccount(); }
+                if (!CLOUD.local) showLogin();
+                renderAccount();
+            });
+        }
+        async function enterCloud(user) {
+            authBusy('Memuat data dari cloud…');
+            try {
+                const [stJson, cls] = await Promise.all([FB.getSettings(user.uid), FB.getClasses(user.uid)]);
+                CLOUD.uid = user.uid; CLOUD.email = user.email || user.displayName || 'Akun'; CLOUD.local = false; CLOUD.synced = {};
+                if (stJson) {
+                    const st = JSON.parse(stJson), classes = {};
+                    CLOUD.synced.__s = stJson;
+                    Object.keys(cls).forEach(k => { classes[k] = JSON.parse(cls[k]); CLOUD.synced['c:' + k] = cls[k]; });
+                    appState = { ...appState, ...st, meta: { ...blankMeta(), ...(st.meta || {}) }, rombels: { ...appState.rombels, ...(st.rombels || {}) }, classes };
+                    loadClassData();
+                    if (!SUBJECTS.some(x => x.id === appState.activeSubject)) appState.activeSubject = 'rekap';
+                    hideAuth(); renderAll(); renderAccount();
+                    setSync('<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Tersambung ke cloud');
+                } else {
+                    startBlank(); hideAuth(); renderAll(); renderAccount(); saveState(false);
+                    if (localStorage.getItem(STORAGE_KEY)) {
+                        openConfirmModal('Unggah data dari browser ini?', 'Ditemukan data buku nilai yang tersimpan di browser ini. Unggah ke akun cloud Anda? (Pilih Batal untuk memulai dari akun kosong.)', () => { loadState(); saveState(false); renderAll(); showToast('Data lokal diunggah ke akun cloud.', 'success'); });
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+                CLOUD.uid = null;
+                try { await FB.logout(); } catch (_) {}
+                showLogin('Gagal memuat data cloud: ' + ((e && e.message) || e) + ' — pastikan Firestore sudah dibuat dan Rules sudah dipublikasikan.');
+            }
+        }
+        function scheduleCloudSave() {
+            CLOUD.pending = true;
+            clearTimeout(CLOUD.timer);
+            setTimeout(() => setSync('<span class="w-1.5 h-1.5 rounded-full bg-amber-400 inline-block"></span> Menyimpan ke cloud…'), 0);
+            CLOUD.timer = setTimeout(() => (CLOUD.busy ? scheduleCloudSave() : cloudFlush()), 1200);
+        }
+        async function cloudFlush() {
+            if (!CLOUD.uid || CLOUD.busy) return;
+            CLOUD.busy = true; CLOUD.pending = false;
+            const uid = CLOUD.uid;
+            try {
+                stashClass();
+                const { students, tps, scores, legerExtras, subjects, classes, ...settings } = appState;
+                const jobs = [], sj = JSON.stringify(settings);
+                if (CLOUD.synced.__s !== sj) jobs.push(FB.setSettings(uid, sj).then(() => { CLOUD.synced.__s = sj; }));
+                Object.keys(classes).forEach(k => {
+                    const cj = JSON.stringify(classes[k]);
+                    if (CLOUD.synced['c:' + k] !== cj) jobs.push(FB.setClass(uid, k, cj).then(() => { CLOUD.synced['c:' + k] = cj; }));
+                });
+                Object.keys(CLOUD.synced).filter(x => x.startsWith('c:') && !((x.slice(2)) in classes)).forEach(x => jobs.push(FB.delClass(uid, x.slice(2)).then(() => { delete CLOUD.synced[x]; })));
+                await Promise.all(jobs);
+                const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                setSync(`<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Tersimpan di cloud (${t})`);
+            } catch (e) {
+                console.error(e); CLOUD.pending = true;
+                setSync('<span class="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block"></span> Gagal sinkron');
+                showToast('Gagal menyimpan ke cloud: ' + ((e && e.message) || e), 'error');
+            } finally { CLOUD.busy = false; }
+        }
+        async function flushNow() {
+            clearTimeout(CLOUD.timer);
+            while (CLOUD.busy) await new Promise(r => setTimeout(r, 100));
+            if (CLOUD.pending) await cloudFlush();
+        }
+        function accountClick() {
+            if (CLOUD.uid) {
+                openConfirmModal('Keluar dari akun?', 'Data Anda sudah tersimpan di cloud. Anda akan keluar dari akun ini.', async () => { await flushNow(); await FB.logout(); });
+            } else { showLogin(); }
+        }
+        window.addEventListener('beforeunload', e => { if (CLOUD.uid && CLOUD.pending) { e.preventDefault(); e.returnValue = ''; } });
+
         // ---- Penyimpanan file (halaman terbit memakai kapabilitas "downloads"; di hosting sendiri memakai unduhan biasa) ----
         let DL = null;
         if (window.claude && window.claude.use) { window.claude.use('downloads').then(d => { DL = d; }).catch(() => {}); }
@@ -1111,9 +1289,9 @@
             try {
                 stashClass();
                 const { students, tps, scores, legerExtras, subjects, ...persist } = appState;
-                Persistence.save(JSON.stringify(persist));
+                if (CLOUD.uid) { scheduleCloudSave(); } else { Persistence.save(JSON.stringify(persist)); }
                 const statusEl = document.getElementById('save-status');
-                if (statusEl) {
+                if (statusEl && !CLOUD.uid) {
                     const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                     statusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> Tersimpan (${timeStr})`;
                 }
@@ -2443,8 +2621,7 @@
          * ============================================================================
          */
         document.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            renderAll();
+            initAuthFlow();
 
             document.getElementById('semester-select').addEventListener('change', (e) => {
                 appState.activeSemester = e.target.value;
