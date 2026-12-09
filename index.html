@@ -66,6 +66,17 @@
     </script>
 
     <style>
+        @media (max-width: 1023px) {
+            #side-drawer .drawer-controls { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; }
+            #side-drawer .drawer-controls > * { width: 100%; }
+            #side-drawer .drawer-controls select, #side-drawer .drawer-controls > button { width: 100%; justify-content: center; }
+            #side-drawer #excel-dropdown-wrapper > button, #side-drawer #print-dropdown-wrapper > button { width: 100%; justify-content: center; }
+            #side-drawer #excel-dropdown-menu, #side-drawer #print-dropdown-menu { position: static; width: 100%; margin-top: .5rem; }
+            #side-drawer #subject-tabs { flex-direction: column; align-items: stretch; min-width: 0; }
+            #side-drawer #subject-tabs button { width: 100%; text-align: left; margin-right: 0; }
+            #side-drawer nav { overflow: visible; }
+            #btn-account { max-width: none; }
+        }
         :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
         /* Kustomisasi scrollbar halus untuk tabel lebar */
         ::-webkit-scrollbar {
@@ -168,10 +179,22 @@
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
 
     <!-- Toast Notification Container -->
+    <div id="drawer-backdrop" class="fixed inset-0 z-[44] bg-black/50 hidden no-print"></div>
+    <aside id="side-drawer" aria-label="Menu navigasi" class="fixed top-0 left-0 bottom-0 z-[45] w-[86vw] max-w-sm bg-slate-900 text-white overflow-y-auto no-print transition-transform duration-200 -translate-x-full lg:hidden" style="padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)">
+        <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 sticky top-0 bg-slate-900 z-10"><span class="text-sm font-bold">Menu</span><button id="btn-drawer-close" type="button" aria-label="Tutup menu" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-lg leading-none">&times;</button></div>
+        <div id="drawer-body" class="p-4 space-y-4"></div>
+    </aside>
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- Top Navigation / Header -->
     <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30 no-print">
+        <div id="mobile-bar" class="lg:hidden flex items-center gap-3 px-3 py-2.5">
+            <button id="btn-drawer" type="button" aria-label="Buka menu" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="flex-1 min-w-0"><p id="mbar-title" class="text-sm font-bold truncate">Buku Nilai</p><p id="mbar-sub" class="text-[11px] text-slate-400 truncate"></p></div>
+            <span id="mbar-sync" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="Status simpan"></span>
+        </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <!-- Brand & Identitas -->
@@ -928,6 +951,60 @@
             save(json) { localStorage.setItem(STORAGE_KEY, json); }
         };
 
+        // ---- Navigasi samping (drawer) untuk layar kecil / Android ----
+        function updateMobileBar() {
+            const t = document.getElementById('mbar-title'); if (!t) return;
+            const sub = SUBJECTS.find(x => x.id === appState.activeSubject) || RECAP;
+            t.textContent = sub.shortName;
+            document.getElementById('mbar-sub').textContent = `${classLabel()} • Semester ${appState.activeSemester}`;
+        }
+        function initMobileNav() {
+            const mq = window.matchMedia('(max-width: 1023px)');
+            const drawer = document.getElementById('side-drawer'), backdrop = document.getElementById('drawer-backdrop'), body = document.getElementById('drawer-body');
+            const controls = document.getElementById('grade-select').parentElement, P1 = controls.parentElement, brand = P1.firstElementChild;
+            const nav = document.querySelector('header nav'), P2 = nav.parentElement;
+            let open = false;
+            const openDrawer = () => { open = true; drawer.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
+            const closeDrawer = () => { open = false; drawer.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+            const layout = () => {
+                if (mq.matches) {
+                    body.append(brand, controls, nav);
+                    controls.classList.add('drawer-controls'); P2.classList.add('hidden');
+                } else {
+                    closeDrawer();
+                    P1.append(brand, controls); P2.append(nav);
+                    controls.classList.remove('drawer-controls'); P2.classList.remove('hidden');
+                }
+            };
+            document.getElementById('btn-drawer').addEventListener('click', openDrawer);
+            document.getElementById('btn-drawer-close').addEventListener('click', closeDrawer);
+            backdrop.addEventListener('click', closeDrawer);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+            // tutup otomatis setelah memilih mapel / menjalankan aksi (kecuali tombol pembuka menu dropdown)
+            drawer.addEventListener('click', e => {
+                const b = e.target.closest('button');
+                if (!b || b.id === 'btn-drawer-close' || b.id === 'btn-excel-menu' || b.id === 'btn-print-menu') return;
+                setTimeout(closeDrawer, 120);
+            });
+            // geser dari tepi kiri untuk membuka, geser ke kiri untuk menutup
+            let tx = null, ty = 0;
+            document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+            document.addEventListener('touchend', e => {
+                if (tx === null || !mq.matches) { tx = null; return; }
+                const dx = e.changedTouches[0].clientX - tx, dy = Math.abs(e.changedTouches[0].clientY - ty);
+                if (dy < 40) { if (!open && tx < 24 && dx > 60) openDrawer(); else if (open && dx < -60) closeDrawer(); }
+                tx = null;
+            }, { passive: true });
+            // warna titik status simpan pada bar atas
+            const st = document.getElementById('save-status'), dot = document.getElementById('mbar-sync');
+            new MutationObserver(() => {
+                const h = st.innerHTML;
+                dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (h.includes('rose') ? 'bg-rose-400' : h.includes('amber') ? 'bg-amber-400' : 'bg-emerald-400');
+            }).observe(st, { childList: true, subtree: true });
+            (mq.addEventListener ? mq.addEventListener('change', layout) : mq.addListener(layout));
+            layout();
+        }
+
         // ---- Sinkronisasi Firebase (login + Firestore). Tanpa login, data tetap di localStorage browser ----
         const CLOUD = { uid: null, email: '', local: false, synced: {}, timer: null, busy: false, pending: false };
         const blankMeta = () => ({ ...DEFAULT_META, schoolName: '', teacherName: '', teacherNip: '', principalName: '', principalNip: '', cityDate: '', gov1: '', gov2: '', schoolAddress: '', npsn: '', logo: '' });
@@ -1334,6 +1411,7 @@
             document.getElementById('doc-class-text').textContent = classLabel();
             document.getElementById('sig-role').textContent = `Wali Kelas ${g}.${appState.activeRombel}`;
             document.title = `Buku Nilai ${classLabel()} — Kurikulum Merdeka`;
+            updateMobileBar();
         }
         function openSettings() {
             const m = appState.meta, g = appState.activeGrade;
@@ -2621,6 +2699,7 @@
          * ============================================================================
          */
         document.addEventListener('DOMContentLoaded', () => {
+            initMobileNav();
             initAuthFlow();
 
             document.getElementById('semester-select').addEventListener('change', (e) => {
