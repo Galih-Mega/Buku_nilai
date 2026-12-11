@@ -9,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- SheetJS (XLSX) CDN untuk Ekspor Excel (.xlsx) Asli yang Rapi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <!-- Firebase (Auth + Firestore) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -232,6 +233,7 @@
                     <select id="rombel-select" aria-label="Rombel" class="appearance-none bg-slate-800 hover:bg-slate-700/80 text-white text-xs sm:text-sm font-medium rounded-xl px-3 py-2.5 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"></select>
                     <button id="btn-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition">⚙ Profil & Kelas</button>
                     <button id="btn-account" type="button" onclick="accountClick()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 transition max-w-[15rem] truncate"></button>
+                    <button id="btn-journal" type="button" onclick="openJournal()" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500/90 hover:bg-amber-500 text-slate-900 border border-amber-400 transition">📓 Jurnal Mengajar</button>
                     <!-- Dropdown Semester -->
                     <div class="relative">
                         <label for="semester-select" class="sr-only">Pilih Semester</label>
@@ -647,6 +649,25 @@
     <!-- ===================================================================== -->
     <!-- MODAL 3: KONFIRMASI RESET / HAPUS                                     -->
     <!-- ===================================================================== -->
+    <div id="journal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0"><h3 class="text-base font-bold">📓 Jurnal Mengajar (Word)</h3><button type="button" onclick="closeJournal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button></div>
+            <div class="p-6 overflow-y-auto space-y-4 text-sm">
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Mata pelajaran</label><select id="jr-subject" onchange="renderJournalTps()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label><select id="jr-sem" onchange="renderJournalTps()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
+                </div>
+                <div><div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold text-slate-600">Tujuan Pembelajaran yang dimuat (satu baris jurnal per TP)</label><button type="button" onclick="journalToggleAll()" class="text-xs text-blue-600 underline">Pilih / kosongkan semua</button></div>
+                    <div id="jr-tps" class="space-y-1.5 max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-2 bg-slate-50"></div></div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tambah baris kosong di bawahnya</label><input type="number" id="jr-extra" min="0" max="60" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    <p class="text-xs text-slate-500 sm:mt-5">Kolom Tujuan / Materi otomatis berisi kode TP beserta deskripsinya.</p>
+                </div>
+                <p class="text-xs text-slate-500">Hasil: file Word (.docx) kertas A4 landscape dengan kolom No, Hari/Tanggal, Jam Ke-, Tujuan/Materi Pembelajaran, Kegiatan &amp; Catatan KBM, Siswa Tidak Hadir &amp; Keterangan, dan Paraf Guru, ditambah kolom tanda tangan.</p>
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 shrink-0"><button type="button" onclick="closeJournal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-200/70">Batal</button><button type="button" onclick="downloadJournalDocx()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Unduh Word (.docx)</button></div>
+        </div>
+    </div>
     <div id="auth-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900 p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6">
             <div class="text-center mb-4"><div class="text-3xl">📒</div><h2 class="text-lg font-bold text-slate-900">Buku Nilai Digital SD</h2>
@@ -950,6 +971,95 @@
             load() { return localStorage.getItem(STORAGE_KEY); },
             save(json) { localStorage.setItem(STORAGE_KEY, json); }
         };
+
+        // ---- Jurnal Mengajar (Word .docx) ----
+        let journalTps = [];
+        function openJournal() {
+            const subs = SUBJECTS.filter(x => !x.isRecap);
+            const sel = document.getElementById('jr-subject');
+            sel.innerHTML = subs.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.fullName)}</option>`).join('');
+            sel.value = subs.some(x => x.id === appState.activeSubject) ? appState.activeSubject : subs[0].id;
+            document.getElementById('jr-sem').value = appState.activeSemester;
+            renderJournalTps();
+            const md = document.getElementById('journal-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+        }
+        function closeJournal() { const md = document.getElementById('journal-modal'); md.classList.add('hidden'); md.classList.remove('flex'); }
+        function renderJournalTps() {
+            const sub = document.getElementById('jr-subject').value, sem = document.getElementById('jr-sem').value;
+            journalTps = (appState.tps[sub] && appState.tps[sub][sem]) || [];
+            document.getElementById('jr-tps').innerHTML = journalTps.length
+                ? journalTps.map((tp, i) => `<label class="flex items-start gap-2 text-xs"><input type="checkbox" class="jr-chk mt-0.5" data-i="${i}" checked><span><strong>${escapeHtml(tp.code)}</strong> — ${escapeHtml(tp.desc)}</span></label>`).join('')
+                : '<p class="text-xs text-slate-500 p-1">Belum ada TP untuk mapel &amp; semester ini. Tambahkan lewat tombol "+ Tambah / Edit TP" — atau tetap unduh untuk mendapat jurnal dengan baris kosong.</p>';
+        }
+        function journalToggleAll() {
+            const c = [...document.querySelectorAll('.jr-chk')]; const all = c.every(x => x.checked);
+            c.forEach(x => { x.checked = !all; });
+        }
+        async function downloadJournalDocx() {
+            if (typeof docx === 'undefined') { showToast('Library Word belum siap, periksa koneksi internet Anda.', 'error'); return; }
+            const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageOrientation, BorderStyle, ShadingType, VerticalAlign, HeightRule } = docx;
+            const subId = document.getElementById('jr-subject').value, sem = document.getElementById('jr-sem').value;
+            const sub = SUBJECTS.find(x => x.id === subId); if (!sub) return;
+            const picked = [...document.querySelectorAll('.jr-chk')].filter(x => x.checked).map(x => journalTps[+x.dataset.i]);
+            const extra = Math.max(0, Math.min(60, parseInt(document.getElementById('jr-extra').value, 10) || 0));
+            const m = appState.meta, g = Number(appState.activeGrade);
+            const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][g] || String(g);
+            const FONT = 'Arial';
+            const run = (t, o = {}) => new TextRun({ text: String(t == null ? '' : t), font: FONT, size: 20, ...o });
+            const para = (t, o = {}, ro = {}) => new Paragraph({ spacing: { after: 40 }, ...o, children: [run(t, ro)] });
+            const headLine = (label, value) => new Paragraph({ spacing: { after: 30 }, children: [run(label + ': ', { bold: true }), run(value)] });
+            const line = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
+            const borders = { top: line, bottom: line, left: line, right: line };
+            const W = [650, 1700, 900, 4200, 3900, 2400, 1388]; // total 15138 twips (A4 landscape, margin 1,5 cm)
+            const cell = (t, i, o = {}) => new TableCell({
+                width: { size: W[i], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.TOP,
+                margins: { top: 60, bottom: 60, left: 80, right: 80 }, ...(o.shade ? { shading: { type: ShadingType.CLEAR, fill: 'E5E7EB', color: 'auto' } } : {}),
+                children: [new Paragraph({ alignment: o.center ? AlignmentType.CENTER : AlignmentType.LEFT, children: (t && typeof t === 'object') ? [run(t.code, { bold: true }), run(t.desc ? ': ' + t.desc : '')] : [run(t, o.bold ? { bold: true } : {})] })]
+            });
+            const heads = ['No', 'Hari / Tanggal', 'Jam Ke-', 'Tujuan / Materi Pembelajaran', 'Kegiatan & Catatan KBM', 'Siswa Tidak Hadir & Keterangan', 'Paraf Guru'];
+            const rows = [new TableRow({ tableHeader: true, cantSplit: true, children: heads.map((h, i) => cell(h, i, { bold: true, shade: true, center: true })) })];
+            const total = picked.length + extra;
+            for (let n = 0; n < total; n++) {
+                const tp = picked[n];
+                const materi = tp ? { code: tp.code, desc: tp.desc || '' } : '';
+                rows.push(new TableRow({
+                    cantSplit: true, height: { value: 760, rule: HeightRule.ATLEAST },
+                    children: [cell(n + 1, 0, { center: true }), cell('', 1), cell('', 2), cell(materi, 3), cell('', 4), cell('', 5), cell('', 6)]
+                }));
+            }
+            const table = new Table({ width: { size: 15138, type: WidthType.DXA }, columnWidths: W, rows });
+            const noB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+            const nb = { top: noB, bottom: noB, left: noB, right: noB };
+            const sigCell = (lines) => new TableCell({ width: { size: 7569, type: WidthType.DXA }, borders: nb, children: lines.map(l => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [run(l.t, l.o || {})] })) });
+            const sig = new Table({
+                width: { size: 15138, type: WidthType.DXA }, columnWidths: [7569, 7569],
+                rows: [new TableRow({ cantSplit: true, children: [
+                    sigCell([{ t: 'Mengetahui,' }, { t: 'Kepala Sekolah' }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.principalName || '..............................', o: { bold: true, underline: {} } }, { t: m.principalNip ? 'NIP. ' + m.principalNip : '' }]),
+                    sigCell([{ t: m.cityDate || '' }, { t: `Wali Kelas / Guru ${sub.base}` }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.teacherName || '..............................', o: { bold: true, underline: {} } }, { t: m.teacherNip ? 'NIP. ' + m.teacherNip : '' }])
+                ] })]
+            });
+            const doc = new Document({
+                creator: m.teacherName || 'Buku Nilai Digital', title: `Jurnal Harian Kelas - ${sub.fullName}`,
+                sections: [{
+                    properties: { page: { size: { orientation: PageOrientation.LANDSCAPE, width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850 } } },
+                    children: [
+                        new Paragraph({ spacing: { after: 80 }, children: [run('JURNAL HARIAN KELAS', { bold: true, size: 26 })] }),
+                        headLine('Satuan Pendidikan', m.schoolName || ''),
+                        headLine('Kelas / Semester', `${roman}.${appState.activeRombel} (Fase ${phaseOf(g)}) / ${sem === '1' ? 'Ganjil' : 'Genap'}`),
+                        headLine('Tahun Pelajaran', m.academicYear || ''),
+                        headLine('Mata Pelajaran', sub.fullName),
+                        new Paragraph({ spacing: { after: 120 }, children: [] }),
+                        table,
+                        new Paragraph({ spacing: { after: 240 }, children: [] }),
+                        sig
+                    ]
+                }]
+            });
+            const blob = await Packer.toBlob(doc);
+            const fname = `Jurnal_Mengajar_${sub.legerCode.replace(/[^A-Za-z0-9._-]/g, '')}_K${appState.activeGrade}${appState.activeRombel}_Sem${sem}.docx`;
+            const ok = await saveFile(fname, DL ? await blob.arrayBuffer() : blob);
+            if (ok) { closeJournal(); showToast(`File Word "${fname}" berhasil diunduh!`, 'success'); }
+        }
 
         // ---- Navigasi samping (drawer) untuk layar kecil / Android ----
         function updateMobileBar() {
