@@ -522,27 +522,23 @@
         <!-- BLOK TANDA TANGAN RESMI (KEPALA SEKOLAH & WALI KELAS)                 -->
         <!-- ===================================================================== -->
         <section id="signature-block" class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
-            <div class="grid grid-cols-2 gap-8 text-xs sm:text-sm text-slate-800 pt-2">
-                <div class="text-center">
-                    <p>Mengetahui,</p>
-                    <p class="font-semibold">Kepala Sekolah</p>
-                    <div class="h-16 sm:h-20"></div>
-                    <input type="text" data-meta="principalName" onchange="handleMetaChange(this)" class="w-full max-w-xs text-center font-bold underline text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 focus:outline-none" value="Drs. H. Ahmad Fauzi, M.Pd.">
-                    <div class="flex items-center justify-center gap-1 mt-0.5 text-xs text-slate-700">
-                        <span>NIP.</span>
-                        <input type="text" data-meta="principalNip" onchange="handleMetaChange(this)" class="w-44 text-center font-mono bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 focus:outline-none" value="19680915 199403 1 007">
-                    </div>
+            <div class="no-print flex justify-end mb-1"><button type="button" onclick="setCityDateToday()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="Isi tanggal tanda tangan dengan tanggal hari ini">📅 Isi tanggal hari ini</button></div>
+            <div class="grid grid-cols-2 gap-x-8 text-xs sm:text-sm text-slate-800">
+                <p class="h-8 flex items-center justify-center">Mengetahui,</p>
+                <div class="h-8 flex items-center justify-center">
+                    <input type="text" data-meta="cityDate" onchange="handleMetaChange(this)" class="w-full max-w-[16rem] text-center bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 focus:outline-none" value="Surabaya, 20 Desember 2025">
                 </div>
-                <div class="text-center">
-                    <div class="flex items-center justify-center gap-1">
-                        <input type="text" data-meta="cityDate" onchange="handleMetaChange(this)" class="w-56 text-center bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 focus:outline-none" value="Surabaya, 20 Desember 2025">
-                        <button type="button" onclick="setCityDateToday()" class="no-print shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="Isi tanggal tanda tangan dengan tanggal hari ini">📅 Hari ini</button>
-                    </div>
-                    <p id="sig-role" class="font-semibold">Wali Kelas</p>
-                    <div class="h-16 sm:h-20"></div>
-                    <p id="sig-teacher-name" class="font-bold underline text-slate-900">Siti Aminah, S.Pd.</p>
-                    <p id="sig-teacher-nip" class="text-xs font-mono text-slate-700 mt-0.5">NIP. 19850412 201001 2 018</p>
+                <p class="h-5 flex items-center justify-center font-semibold">Kepala Sekolah</p>
+                <p id="sig-role" class="h-5 flex items-center justify-center font-semibold">Wali Kelas</p>
+                <div class="col-span-2 h-16 sm:h-20"></div>
+                <div class="h-6 flex items-center justify-center">
+                    <input type="text" data-meta="principalName" onchange="handleMetaChange(this)" class="h-6 w-full max-w-xs text-center font-bold underline text-slate-900 bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 py-0 focus:outline-none" value="Drs. H. Ahmad Fauzi, M.Pd.">
                 </div>
+                <p id="sig-teacher-name" class="h-6 flex items-center justify-center font-bold underline text-slate-900 border border-transparent">Siti Aminah, S.Pd.</p>
+                <div class="h-5 flex items-center justify-center text-xs font-mono text-slate-700">
+                    <span>NIP.&nbsp;</span><input type="text" data-meta="principalNip" oninput="fitInput(this)" onchange="handleMetaChange(this)" class="font-mono text-xs text-slate-700 bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded p-0 focus:outline-none" value="19680915 199403 1 007">
+                </div>
+                <p id="sig-teacher-nip" class="h-5 flex items-center justify-center text-xs font-mono text-slate-700">NIP. 19850412 201001 2 018</p>
             </div>
         </section>
 
@@ -651,23 +647,48 @@
     <!-- ===================================================================== -->
     <!-- MODAL 3: KONFIRMASI RESET / HAPUS                                     -->
     <!-- ===================================================================== -->
-    <div id="journal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 no-print">
-        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0"><h3 class="text-base font-bold">📓 Jurnal Mengajar (Word)</h3><button type="button" onclick="closeJournal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button></div>
-            <div class="p-6 overflow-y-auto space-y-4 text-sm">
-                <div class="grid sm:grid-cols-2 gap-3">
-                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Mata pelajaran</label><select id="jr-subject" onchange="renderJournalTps()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select></div>
-                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label><select id="jr-sem" onchange="renderJournalTps()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="1">Semester 1 (Ganjil)</option><option value="2">Semester 2 (Genap)</option></select></div>
-                </div>
-                <div><div class="flex items-center justify-between mb-1"><label class="text-xs font-semibold text-slate-600">Tujuan Pembelajaran yang dimuat (satu baris jurnal per TP)</label><button type="button" onclick="journalToggleAll()" class="text-xs text-blue-600 underline">Pilih / kosongkan semua</button></div>
-                    <div id="jr-tps" class="space-y-1.5 max-h-56 overflow-y-auto border border-slate-200 rounded-xl p-2 bg-slate-50"></div></div>
-                <div class="grid sm:grid-cols-2 gap-3">
-                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tambah baris kosong di bawahnya</label><input type="number" id="jr-extra" min="0" max="60" value="10" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
-                    <p class="text-xs text-slate-500 sm:mt-5">Kolom Tujuan / Materi otomatis berisi kode TP beserta deskripsinya.</p>
-                </div>
-                <p class="text-xs text-slate-500">Hasil: file Word (.docx) kertas A4 landscape dengan kolom No, Hari/Tanggal, Jam Ke-, Tujuan/Materi Pembelajaran, Kegiatan &amp; Catatan KBM, Siswa Tidak Hadir &amp; Keterangan, dan Paraf Guru, ditambah kolom tanda tangan.</p>
+    <div id="journal-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-3 no-print">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0"><div><h3 class="text-base font-bold">📓 Jurnal Mengajar</h3><p id="jr-sub" class="text-xs text-slate-300"></p></div><button type="button" onclick="closeJournal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button></div>
+            <div class="flex border-b border-slate-200 bg-slate-50 shrink-0 text-xs sm:text-sm font-semibold">
+                <button type="button" id="jr-tab-jadwal" onclick="jrTab('jadwal')">1. Jadwal Pelajaran</button>
+                <button type="button" id="jr-tab-isi" onclick="jrTab('isi')">2. Isi Jurnal</button>
+                <button type="button" id="jr-tab-cetak" onclick="jrTab('cetak')">3. Cetak (Word)</button>
             </div>
-            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 shrink-0"><button type="button" onclick="closeJournal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-200/70">Batal</button><button type="button" onclick="downloadJournalDocx()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Unduh Word (.docx)</button></div>
+            <div class="flex-1 overflow-y-auto p-4 sm:p-5">
+                <div id="jr-panel-jadwal">
+                    <p class="text-xs text-slate-600 mb-3">Isi jadwal pelajaran mingguan kelas ini sekali saja. Jurnal otomatis terisi sesuai hari, jam pelajaran (JP), dan mata pelajarannya. Jadwal berlaku per rombel.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 items-end p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Hari</label><select id="sch-day" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"><option value="1">Senin</option><option value="2">Selasa</option><option value="3">Rabu</option><option value="4">Kamis</option><option value="5">Jumat</option><option value="6">Sabtu</option></select></div>
+                        <div class="col-span-2"><label class="block text-xs font-semibold text-slate-600 mb-1">Mata pelajaran</label><select id="sch-sub" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">JP dari</label><input type="number" id="sch-from" min="1" max="12" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">JP sampai</label><input type="number" id="sch-to" min="1" max="12" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                        <button type="button" onclick="addSlot()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">+ Tambah</button>
+                    </div>
+                    <div id="sch-list" class="mt-4 space-y-3"></div>
+                </div>
+                <div id="jr-panel-isi" class="hidden">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <button type="button" onclick="jrShiftDay(-1)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm hover:bg-slate-50" aria-label="Hari sebelumnya">◀</button>
+                        <input type="date" id="jr-date" onchange="renderJournalDay()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <button type="button" onclick="jrShiftDay(1)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm hover:bg-slate-50" aria-label="Hari berikutnya">▶</button>
+                        <button type="button" onclick="jrToday()" class="px-3 py-2 rounded-xl text-sm font-semibold bg-slate-100 border border-slate-300 hover:bg-slate-200">Hari ini</button>
+                        <span id="jr-date-label" class="text-sm font-bold text-slate-800"></span>
+                    </div>
+                    <div id="jr-cards" class="space-y-3"></div>
+                </div>
+                <div id="jr-panel-cetak" class="hidden space-y-4">
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Mata pelajaran</label><select id="jr-print-sub" onchange="jrPreviewCount()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Dari tanggal</label><input type="date" id="jr-from" onchange="jrPreviewCount()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Sampai tanggal</label><input type="date" id="jr-to" onchange="jrPreviewCount()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></div>
+                    </div>
+                    <label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" id="jr-incl-empty" checked onchange="jrPreviewCount()" class="mt-1"> <span>Sertakan jadwal yang belum diisi (baris tetap bertanggal dan ber-JP, kolom lain dikosongkan untuk ditulis tangan)</span></label>
+                    <p id="jr-count" class="text-sm font-semibold text-emerald-700"></p>
+                    <p class="text-xs text-slate-500">File Word A4 landscape dengan kolom No, Hari/Tanggal, Jam Ke-, (Mata Pelajaran bila memilih semua mapel), Tujuan/Materi Pembelajaran, Kegiatan &amp; Catatan KBM, Siswa Tidak Hadir &amp; Keterangan, dan Paraf Guru. Jadwal bertanda "Tidak ada KBM" tidak dicetak. Tanda tangan memakai tanggal di kolom tanda tangan, atau tanggal hari ini bila kosong.</p>
+                    <button type="button" onclick="downloadJournalDocx()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Unduh Word (.docx)</button>
+                </div>
+            </div>
         </div>
     </div>
     <div id="auth-overlay" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900 p-4 no-print">
@@ -961,7 +982,7 @@
             activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
             rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
             meta: { ...DEFAULT_META }, classes: {},
-            students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: []
+            students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
         };
         let tempModalTps = [];
         let confirmCallback = null;
@@ -974,74 +995,205 @@
             save(json) { localStorage.setItem(STORAGE_KEY, json); }
         };
 
-        // ---- Jurnal Mengajar (Word .docx) ----
-        let journalTps = [];
+        // ---- Jurnal Mengajar: jadwal pelajaran, isi jurnal, cetak Word ----
+        const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const ABS_LABEL = { S: 'Sakit', I: 'Izin', A: 'Alpa' };
+        const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+        const jpText = sl => sl.jpFrom === sl.jpTo ? String(sl.jpFrom) : `${sl.jpFrom}–${sl.jpTo}`;
+        const jpCount = sl => sl.jpTo - sl.jpFrom + 1;
+        const tglLengkap = d => `${HARI[d.getDay()]}, ${formatTanggalID(d)}`;
+        const jrHas = e => !!(e && ((e.tps && e.tps.length) || e.materi || e.kegiatan || (e.absent && e.absent.length)));
+        function jrEntry(key) {
+            if (!appState.journal[key]) appState.journal[key] = { tps: [], materi: '', kegiatan: '', absent: [], skip: false };
+            return appState.journal[key];
+        }
         function openJournal() {
             const subs = SUBJECTS.filter(x => !x.isRecap);
-            const sel = document.getElementById('jr-subject');
-            sel.innerHTML = subs.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.fullName)}</option>`).join('');
-            sel.value = subs.some(x => x.id === appState.activeSubject) ? appState.activeSubject : subs[0].id;
-            document.getElementById('jr-sem').value = appState.activeSemester;
-            renderJournalTps();
-            const md = document.getElementById('journal-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+            const opts = subs.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.fullName)}</option>`).join('');
+            $id('sch-sub').innerHTML = opts;
+            $id('jr-print-sub').innerHTML = '<option value="all">Semua mata pelajaran</option>' + opts;
+            const today = new Date();
+            $id('jr-date').value = isoDate(today);
+            $id('jr-from').value = isoDate(new Date(today.getFullYear(), today.getMonth(), 1));
+            $id('jr-to').value = isoDate(today);
+            $id('jr-sub').textContent = `${classLabel()} • Semester ${appState.activeSemester}`;
+            const md = $id('journal-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+            jrTab(appState.schedule.length ? 'isi' : 'jadwal');
         }
-        function closeJournal() { const md = document.getElementById('journal-modal'); md.classList.add('hidden'); md.classList.remove('flex'); }
-        function renderJournalTps() {
-            const sub = document.getElementById('jr-subject').value, sem = document.getElementById('jr-sem').value;
-            journalTps = (appState.tps[sub] && appState.tps[sub][sem]) || [];
-            document.getElementById('jr-tps').innerHTML = journalTps.length
-                ? journalTps.map((tp, i) => `<label class="flex items-start gap-2 text-xs"><input type="checkbox" class="jr-chk mt-0.5" data-i="${i}" checked><span><strong>${escapeHtml(tp.code)}</strong> — ${escapeHtml(tp.desc)}</span></label>`).join('')
-                : '<p class="text-xs text-slate-500 p-1">Belum ada TP untuk mapel &amp; semester ini. Tambahkan lewat tombol "+ Tambah / Edit TP" — atau tetap unduh untuk mendapat jurnal dengan baris kosong.</p>';
+        function closeJournal() { const md = $id('journal-modal'); md.classList.add('hidden'); md.classList.remove('flex'); }
+        function jrTab(name) {
+            ['jadwal', 'isi', 'cetak'].forEach(t => {
+                $id('jr-panel-' + t).classList.toggle('hidden', t !== name);
+                $id('jr-tab-' + t).className = 'flex-1 px-3 py-2.5 ' + (t === name ? 'bg-white text-slate-900 border-b-2 border-emerald-600' : 'text-slate-500 hover:bg-slate-100');
+            });
+            if (name === 'jadwal') renderSchedule();
+            if (name === 'isi') renderJournalDay();
+            if (name === 'cetak') jrPreviewCount();
         }
-        function journalToggleAll() {
-            const c = [...document.querySelectorAll('.jr-chk')]; const all = c.every(x => x.checked);
-            c.forEach(x => { x.checked = !all; });
+        // --- Jadwal pelajaran ---
+        function renderSchedule() {
+            const list = $id('sch-list');
+            if (!appState.schedule.length) { list.innerHTML = '<p class="text-xs text-slate-500 italic">Belum ada jadwal. Tambahkan lewat formulir di atas.</p>'; return; }
+            let h = '';
+            for (let day = 1; day <= 6; day++) {
+                const sl = appState.schedule.filter(x => x.day === day).sort((a, b) => a.jpFrom - b.jpFrom);
+                if (!sl.length) continue;
+                h += `<div class="rounded-xl border border-slate-200 overflow-hidden"><div class="px-3 py-1.5 bg-slate-100 text-xs font-bold uppercase text-slate-600">${HARI[day]}</div>` + sl.map(x => {
+                    const sub = SUBJECTS.find(y => y.id === x.subjectId);
+                    return `<div class="flex items-center justify-between gap-2 px-3 py-2 border-t border-slate-100 text-sm"><span><strong>JP ${jpText(x)}</strong> <span class="text-xs text-slate-500">(${jpCount(x)} JP)</span> — ${sub ? escapeHtml(sub.fullName) : '<em class="text-rose-600">mapel tidak aktif</em>'}</span><button type="button" onclick="removeSlot('${x.id}')" class="text-xs text-rose-600 hover:underline">Hapus</button></div>`;
+                }).join('') + '</div>';
+            }
+            list.innerHTML = h;
+        }
+        function addSlot() {
+            const day = parseInt($id('sch-day').value, 10), subjectId = $id('sch-sub').value;
+            const jpFrom = parseInt($id('sch-from').value, 10), jpTo = parseInt($id('sch-to').value, 10);
+            if (!subjectId || !(jpFrom >= 1) || !(jpTo >= jpFrom) || jpTo > 12) { showToast('Isi JP dengan benar (JP sampai ≥ JP dari, maksimal 12).', 'error'); return; }
+            if (appState.schedule.some(x => x.day === day && jpFrom <= x.jpTo && jpTo >= x.jpFrom)) { showToast('JP bentrok dengan jadwal lain di hari yang sama.', 'error'); return; }
+            appState.schedule.push({ id: 'sl_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), day, subjectId, jpFrom, jpTo });
+            $id('sch-from').value = jpTo + 1 <= 12 ? jpTo + 1 : 1; $id('sch-to').value = jpTo + 1 <= 12 ? jpTo + 1 : 1;
+            saveState(false); renderSchedule();
+        }
+        function removeSlot(id) {
+            openConfirmModal('Hapus jadwal ini?', 'Jadwal dihapus dari daftar. Isi jurnal yang sudah pernah ditulis pada jadwal ini tidak akan tampil lagi.', () => {
+                appState.schedule = appState.schedule.filter(x => x.id !== id);
+                saveState(false); renderSchedule();
+            });
+        }
+        // --- Isi jurnal ---
+        function jrShiftDay(n) {
+            const v = $id('jr-date').value; const d = v ? parseISO(v) : new Date();
+            d.setDate(d.getDate() + n); $id('jr-date').value = isoDate(d); renderJournalDay();
+        }
+        function jrToday() { $id('jr-date').value = isoDate(new Date()); renderJournalDay(); }
+        function jrCardHtml(slot, iso) {
+            const sub = SUBJECTS.find(x => x.id === slot.subjectId);
+            const key = `${iso}|${slot.id}`;
+            const e = appState.journal[key] || { tps: [], materi: '', kegiatan: '', absent: [], skip: false };
+            const tps = ((appState.tps[slot.subjectId] || {})[appState.activeSemester]) || [];
+            const tpHtml = tps.length
+                ? tps.map(tp => `<label class="flex items-start gap-2 text-xs"><input type="checkbox" class="mt-0.5" data-f="tp" data-id="${escapeHtml(tp.id)}" ${(e.tps || []).includes(tp.id) ? 'checked' : ''}><span><strong>${escapeHtml(tp.code)}</strong> — ${escapeHtml(tp.desc)}</span></label>`).join('')
+                : '<p class="text-xs text-slate-500">Belum ada TP semester ini. Tambahkan lewat tombol "+ Tambah / Edit TP" pada tab mapelnya.</p>';
+            const chips = (e.absent || []).map(a => {
+                const st = appState.students.find(x => x.id === a.id); if (!st) return '';
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[11px] text-rose-800">${escapeHtml(st.name)} (${ABS_LABEL[a.st] || a.st})<button type="button" data-act="delabs" data-id="${escapeHtml(a.id)}" class="font-bold px-0.5" aria-label="Hapus">&times;</button></span>`;
+            }).join('') || '<span class="text-xs text-slate-400">Nihil</span>';
+            const stuOpts = '<option value="">— pilih siswa —</option>' + appState.students.map(x => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}</option>`).join('');
+            const fld = 'w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+            const body = e.skip ? '' : `<div class="space-y-3">
+                <div><p class="text-xs font-semibold text-slate-600 mb-1">Tujuan Pembelajaran yang diajarkan</p><div class="space-y-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200 max-h-40 overflow-y-auto">${tpHtml}</div></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Materi / topik tambahan (opsional)</label><input type="text" data-f="materi" value="${escapeHtml(e.materi || '')}" class="${fld}"></div>
+                <div><label class="block text-xs font-semibold text-slate-600 mb-1">Kegiatan &amp; Catatan KBM</label><textarea rows="3" data-f="kegiatan" placeholder="Ringkasan kegiatan, hambatan, atau refleksi singkat" class="${fld}">${escapeHtml(e.kegiatan || '')}</textarea></div>
+                <div><p class="text-xs font-semibold text-slate-600 mb-1">Siswa tidak hadir &amp; keterangan</p><div class="flex flex-wrap gap-1.5 mb-2">${chips}</div>
+                    <div class="flex flex-wrap gap-2"><select class="jr-abs-stu flex-1 min-w-[10rem] ${fld}">${stuOpts}</select><select class="jr-abs-st ${fld} !w-auto"><option value="S">Sakit</option><option value="I">Izin</option><option value="A">Alpa</option></select><button type="button" data-act="addabs" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">+ Tambah</button></div></div>
+            </div>`;
+            return `<div class="rounded-xl border p-3.5 ${e.skip ? 'border-slate-200 bg-slate-50' : 'border-slate-300 bg-white'}" data-key="${escapeHtml(key)}">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5"><div><span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold">JP ${jpText(slot)} • ${jpCount(slot)} JP</span> <span class="ml-2 text-sm font-bold text-slate-900">${sub ? escapeHtml(sub.fullName) : ''}</span>${jrHas(e) ? ' <span class="ml-1 text-[11px] text-emerald-700 font-semibold">● terisi</span>' : ''}</div>
+                <label class="flex items-center gap-1.5 text-xs text-slate-600"><input type="checkbox" data-f="skip" ${e.skip ? 'checked' : ''}> Tidak ada KBM (libur/kosong)</label></div>${body}</div>`;
+        }
+        function renderJournalDay() {
+            const iso = $id('jr-date').value; const box = $id('jr-cards');
+            if (!iso) { box.innerHTML = ''; $id('jr-date-label').textContent = ''; return; }
+            const d = parseISO(iso), dow = d.getDay();
+            $id('jr-date-label').textContent = tglLengkap(d);
+            const slots = appState.schedule.filter(x => x.day === dow && SUBJECTS.some(y => y.id === x.subjectId)).sort((a, b) => a.jpFrom - b.jpFrom);
+            box.innerHTML = slots.length ? slots.map(x => jrCardHtml(x, iso)).join('')
+                : `<p class="text-sm text-slate-500 p-4 rounded-xl bg-slate-50 border border-slate-200">Tidak ada jadwal pelajaran pada hari ${HARI[dow]}. ${appState.schedule.length ? 'Pilih tanggal lain, atau' : 'Atur dulu di tab'} <button type="button" class="text-blue-600 underline" onclick="jrTab('jadwal')">Jadwal Pelajaran</button>.</p>`;
+        }
+        function initJournalUI() {
+            const box = $id('jr-cards');
+            box.addEventListener('change', e => {
+                const card = e.target.closest('[data-key]'); const f = e.target.dataset.f; if (!card || !f) return;
+                const en = jrEntry(card.dataset.key);
+                if (f === 'tp') { const id = e.target.dataset.id; en.tps = e.target.checked ? [...new Set([...(en.tps || []), id])] : (en.tps || []).filter(x => x !== id); }
+                else if (f === 'materi' || f === 'kegiatan') en[f] = e.target.value.trim();
+                else if (f === 'skip') { en.skip = e.target.checked; saveState(false); renderJournalDay(); return; }
+                saveState(false);
+            });
+            box.addEventListener('click', e => {
+                const b = e.target.closest('[data-act]'); const card = e.target.closest('[data-key]'); if (!b || !card) return;
+                const en = jrEntry(card.dataset.key); en.absent = en.absent || [];
+                if (b.dataset.act === 'addabs') {
+                    const sid = card.querySelector('.jr-abs-stu').value, st = card.querySelector('.jr-abs-st').value;
+                    if (!sid) { showToast('Pilih nama siswa terlebih dahulu.', 'error'); return; }
+                    en.absent = en.absent.filter(a => a.id !== sid); en.absent.push({ id: sid, st });
+                } else if (b.dataset.act === 'delabs') { en.absent = en.absent.filter(a => a.id !== b.dataset.id); }
+                saveState(false); renderJournalDay();
+            });
+        }
+        // --- Cetak ---
+        function buildJournalRows(subSel, from, to, inclEmpty) {
+            const rows = []; const end = parseISO(to);
+            for (let d = parseISO(from), n = 0; d <= end && n < 400; d.setDate(d.getDate() + 1), n++) {
+                const dow = d.getDay(), iso = isoDate(d);
+                appState.schedule.filter(x => x.day === dow && (subSel === 'all' || x.subjectId === subSel) && SUBJECTS.some(y => y.id === x.subjectId))
+                    .sort((a, b) => a.jpFrom - b.jpFrom).forEach(slot => {
+                        const e = appState.journal[`${iso}|${slot.id}`];
+                        if (e && e.skip) return;
+                        if (!jrHas(e) && !inclEmpty) return;
+                        rows.push({ date: new Date(d), slot, e });
+                    });
+            }
+            return rows;
+        }
+        function jrRange() { return { sub: $id('jr-print-sub').value, from: $id('jr-from').value, to: $id('jr-to').value, incl: $id('jr-incl-empty').checked }; }
+        function jrPreviewCount() {
+            const r = jrRange(); const el = $id('jr-count');
+            if (!r.from || !r.to || r.from > r.to) { el.textContent = 'Isi rentang tanggal dengan benar.'; return; }
+            el.textContent = `${buildJournalRows(r.sub, r.from, r.to, r.incl).length} baris jurnal akan dicetak.`;
         }
         async function downloadJournalDocx() {
             if (typeof docx === 'undefined') { showToast('Library Word belum siap, periksa koneksi internet Anda.', 'error'); return; }
             const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageOrientation, BorderStyle, ShadingType, VerticalAlign, HeightRule } = docx;
-            const subId = document.getElementById('jr-subject').value, sem = document.getElementById('jr-sem').value;
-            const sub = SUBJECTS.find(x => x.id === subId); if (!sub) return;
-            const picked = [...document.querySelectorAll('.jr-chk')].filter(x => x.checked).map(x => journalTps[+x.dataset.i]);
-            const extra = Math.max(0, Math.min(60, parseInt(document.getElementById('jr-extra').value, 10) || 0));
+            const r = jrRange();
+            if (!r.from || !r.to || r.from > r.to) { showToast('Isi rentang tanggal dengan benar.', 'error'); return; }
+            const rows = buildJournalRows(r.sub, r.from, r.to, r.incl);
+            if (!rows.length) { showToast('Tidak ada baris jurnal pada rentang ini. Atur jadwal, isi jurnal, atau centang "Sertakan jadwal yang belum diisi".', 'error'); return; }
+            const all = r.sub === 'all', sem = appState.activeSemester;
+            const sub = all ? null : SUBJECTS.find(x => x.id === r.sub);
             const m = appState.meta, g = Number(appState.activeGrade);
             const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'][g] || String(g);
-            const FONT = 'Arial';
-            const run = (t, o = {}) => new TextRun({ text: String(t == null ? '' : t), font: FONT, size: 20, ...o });
-            const para = (t, o = {}, ro = {}) => new Paragraph({ spacing: { after: 40 }, ...o, children: [run(t, ro)] });
+            const run = (t, o = {}) => new TextRun({ text: String(t == null ? '' : t), font: 'Arial', size: 20, ...o });
+            const P = (runs, center) => new Paragraph({ alignment: center ? AlignmentType.CENTER : AlignmentType.LEFT, spacing: { after: 20 }, children: runs });
+            const textParas = t => String(t || '').split('\n').filter(l => l.trim()).map(l => P([run(l)]));
             const headLine = (label, value) => new Paragraph({ spacing: { after: 30 }, children: [run(label + ': ', { bold: true }), run(value)] });
             const line = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
             const borders = { top: line, bottom: line, left: line, right: line };
-            const W = [650, 1700, 900, 4200, 3900, 2400, 1388]; // total 15138 twips (A4 landscape, margin 1,5 cm)
-            const cell = (t, i, o = {}) => new TableCell({
-                width: { size: W[i], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.TOP,
-                margins: { top: 60, bottom: 60, left: 80, right: 80 }, ...(o.shade ? { shading: { type: ShadingType.CLEAR, fill: 'E5E7EB', color: 'auto' } } : {}),
-                children: [new Paragraph({ alignment: o.center ? AlignmentType.CENTER : AlignmentType.LEFT, children: (t && typeof t === 'object') ? [run(t.code, { bold: true }), run(t.desc ? ': ' + t.desc : '')] : [run(t, o.bold ? { bold: true } : {})] })]
+            const W = all ? [600, 1700, 800, 1500, 3900, 3300, 2100, 1238] : [650, 1900, 900, 4200, 3800, 2300, 1388];
+            const mk = (paras, i, shade) => new TableCell({
+                width: { size: W[i], type: WidthType.DXA }, borders, verticalAlign: VerticalAlign.TOP, margins: { top: 60, bottom: 60, left: 80, right: 80 },
+                ...(shade ? { shading: { type: ShadingType.CLEAR, fill: 'E5E7EB', color: 'auto' } } : {}),
+                children: paras.length ? paras : [new Paragraph({ children: [] })]
             });
-            const heads = ['No', 'Hari / Tanggal', 'Jam Ke-', 'Tujuan / Materi Pembelajaran', 'Kegiatan & Catatan KBM', 'Siswa Tidak Hadir & Keterangan', 'Paraf Guru'];
-            const rows = [new TableRow({ tableHeader: true, cantSplit: true, children: heads.map((h, i) => cell(h, i, { bold: true, shade: true, center: true })) })];
-            const total = picked.length + extra;
-            for (let n = 0; n < total; n++) {
-                const tp = picked[n];
-                const materi = tp ? { code: tp.code, desc: tp.desc || '' } : '';
-                rows.push(new TableRow({
-                    cantSplit: true, height: { value: 760, rule: HeightRule.ATLEAST },
-                    children: [cell(n + 1, 0, { center: true }), cell('', 1), cell('', 2), cell(materi, 3), cell('', 4), cell('', 5), cell('', 6)]
-                }));
-            }
-            const table = new Table({ width: { size: 15138, type: WidthType.DXA }, columnWidths: W, rows });
-            const noB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
-            const nb = { top: noB, bottom: noB, left: noB, right: noB };
-            const sigCell = (lines) => new TableCell({ width: { size: 7569, type: WidthType.DXA }, borders: nb, children: lines.map(l => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [run(l.t, l.o || {})] })) });
-            const sig = new Table({
-                width: { size: 15138, type: WidthType.DXA }, columnWidths: [7569, 7569],
-                rows: [new TableRow({ cantSplit: true, children: [
-                    sigCell([{ t: 'Mengetahui,' }, { t: 'Kepala Sekolah' }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.principalName || '..............................', o: { bold: true, underline: {} } }, { t: m.principalNip ? 'NIP. ' + m.principalNip : '' }]),
-                    sigCell([{ t: m.cityDate || '' }, { t: `Wali Kelas / Guru ${sub.base}` }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.teacherName || '..............................', o: { bold: true, underline: {} } }, { t: m.teacherNip ? 'NIP. ' + m.teacherNip : '' }])
-                ] })]
+            const heads = ['No', 'Hari / Tanggal', 'Jam Ke-', ...(all ? ['Mata Pelajaran'] : []), 'Tujuan / Materi Pembelajaran', 'Kegiatan & Catatan KBM', 'Siswa Tidak Hadir & Keterangan', 'Paraf Guru'];
+            const trs = [new TableRow({ tableHeader: true, cantSplit: true, children: heads.map((h, i) => mk([P([run(h, { bold: true })], true)], i, true)) })];
+            rows.forEach((row, idx) => {
+                const { slot, e, date } = row;
+                const sb = SUBJECTS.find(x => x.id === slot.subjectId);
+                const tpAll = [...((appState.tps[slot.subjectId] || {})['1'] || []), ...((appState.tps[slot.subjectId] || {})['2'] || [])];
+                const tpParas = ((e && e.tps) || []).map(id => tpAll.find(t => t.id === id)).filter(Boolean).map(tp => P([run(tp.code, { bold: true }), run(tp.desc ? ': ' + tp.desc : '')]));
+                const materi = [...tpParas, ...(e && e.materi ? textParas(e.materi) : [])];
+                const names = ((e && e.absent) || []).map(a => { const st = appState.students.find(x => x.id === a.id); return st ? `${st.name} (${ABS_LABEL[a.st] || a.st})` : ''; }).filter(Boolean);
+                const absen = jrHas(e) ? (names.length ? names.map(n => P([run(n)])) : [P([run('Nihil')])]) : [];
+                const cells = [
+                    [P([run(idx + 1)], true)], [P([run(tglLengkap(date))])], [P([run(jpText(slot))], true), P([run(`(${jpCount(slot)} JP)`, { size: 16 })], true)],
+                    ...(all ? [[P([run(sb ? sb.base : '')])]] : []),
+                    materi, e ? textParas(e.kegiatan) : [], absen, []
+                ];
+                trs.push(new TableRow({ cantSplit: true, height: { value: 760, rule: HeightRule.ATLEAST }, children: cells.map((c, i) => mk(c, i)) }));
             });
+            const table = new Table({ width: { size: 15138, type: WidthType.DXA }, columnWidths: W, rows: trs });
+            const noB = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }; const nb = { top: noB, bottom: noB, left: noB, right: noB };
+            const sigCell = lines => new TableCell({ width: { size: 7569, type: WidthType.DXA }, borders: nb, children: lines.map(l => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 20 }, children: [run(l.t, l.o || {})] })) });
+            const sigDate = (m.cityDate || '').trim() || formatTanggalID();
+            const sig = new Table({ width: { size: 15138, type: WidthType.DXA }, columnWidths: [7569, 7569], rows: [new TableRow({ cantSplit: true, children: [
+                sigCell([{ t: 'Mengetahui,' }, { t: 'Kepala Sekolah' }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.principalName || '..............................', o: { bold: true, underline: {} } }, { t: m.principalNip ? 'NIP. ' + m.principalNip : '' }]),
+                sigCell([{ t: sigDate }, { t: all ? `Wali Kelas ${roman}.${appState.activeRombel}` : `Guru ${sub.base}` }, { t: ' ' }, { t: ' ' }, { t: ' ' }, { t: m.teacherName || '..............................', o: { bold: true, underline: {} } }, { t: m.teacherNip ? 'NIP. ' + m.teacherNip : '' }])
+            ] })] });
+            const periode = `${formatTanggalID(parseISO(r.from))} s.d. ${formatTanggalID(parseISO(r.to))}`;
             const doc = new Document({
-                creator: m.teacherName || 'Buku Nilai Digital', title: `Jurnal Harian Kelas - ${sub.fullName}`,
+                creator: m.teacherName || 'Buku Nilai Digital', title: 'Jurnal Harian Kelas',
                 sections: [{
                     properties: { page: { size: { orientation: PageOrientation.LANDSCAPE, width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850 } } },
                     children: [
@@ -1049,22 +1201,25 @@
                         headLine('Satuan Pendidikan', m.schoolName || ''),
                         headLine('Kelas / Semester', `${roman}.${appState.activeRombel} (Fase ${phaseOf(g)}) / ${sem === '1' ? 'Ganjil' : 'Genap'}`),
                         headLine('Tahun Pelajaran', m.academicYear || ''),
-                        headLine('Mata Pelajaran', sub.fullName),
+                        headLine('Mata Pelajaran', all ? 'Semua Mata Pelajaran' : sub.fullName),
+                        headLine('Periode', periode),
                         new Paragraph({ spacing: { after: 120 }, children: [] }),
                         table,
                         new Paragraph({ spacing: { after: 240 }, children: [] }),
-                        sig
+                        sig,
+                        new Paragraph({ spacing: { before: 200 }, children: [run(`Dicetak pada ${formatTanggalID()}`, { size: 16, color: '666666' })] })
                     ]
                 }]
             });
             const blob = await Packer.toBlob(doc);
-            const fname = `Jurnal_Mengajar_${sub.legerCode.replace(/[^A-Za-z0-9._-]/g, '')}_K${appState.activeGrade}${appState.activeRombel}_Sem${sem}.docx`;
+            const fname = `Jurnal_Mengajar_${all ? 'SemuaMapel' : sub.legerCode.replace(/[^A-Za-z0-9._-]/g, '')}_K${appState.activeGrade}${appState.activeRombel}_${r.from}_sd_${r.to}.docx`;
             const ok = await saveFile(fname, DL ? await blob.arrayBuffer() : blob);
-            if (ok) { closeJournal(); showToast(`File Word "${fname}" berhasil diunduh!`, 'success'); }
+            if (ok) showToast(`File Word "${fname}" berhasil diunduh!`, 'success');
         }
 
         // ---- Tanggal pada hasil cetak ----
         function formatTanggalID(d = new Date()) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        function fitInput(el) { el.style.width = (Math.max(8, (el.value || '').length) + 1) + 'ch'; }
         function setCityDateToday() {
             const cur = (appState.meta.cityDate || '').trim();
             const city = cur.includes(',') ? cur.split(',')[0].trim() : (cur && !/\d/.test(cur) ? cur : '');
@@ -1141,7 +1296,7 @@
             appState = {
                 activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
                 rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
-                meta: blankMeta(), classes: {}, students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: []
+                meta: blankMeta(), classes: {}, students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
             };
             loadClassData();
         }
@@ -1233,7 +1388,7 @@
             const uid = CLOUD.uid;
             try {
                 stashClass();
-                const { students, tps, scores, legerExtras, subjects, classes, ...settings } = appState;
+                const { students, tps, scores, legerExtras, subjects, schedule, journal, classes, ...settings } = appState;
                 const jobs = [], sj = JSON.stringify(settings);
                 if (CLOUD.synced.__s !== sj) jobs.push(FB.setSettings(uid, sj).then(() => { CLOUD.synced.__s = sj; }));
                 Object.keys(classes).forEach(k => {
@@ -1413,7 +1568,7 @@
         }
         function downloadBackup() {
             stashClass();
-            const { students, tps, scores, legerExtras, subjects, ...persist } = appState;
+            const { students, tps, scores, legerExtras, subjects, schedule, journal, ...persist } = appState;
             saveFile(`Backup_Buku_Nilai_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ app: 'buku-nilai-sd', version: 3, data: persist }));
         }
         function restoreBackup(inp) {
@@ -1439,7 +1594,8 @@
         function stashClass() {
             appState.classes[classKey()] = {
                 students: appState.students, tps: appState.tps, scores: appState.scores, legerExtras: appState.legerExtras,
-                subjects: appState.subjects, teacherName: appState.meta.teacherName, teacherNip: appState.meta.teacherNip
+                subjects: appState.subjects, schedule: appState.schedule, journal: appState.journal,
+                teacherName: appState.meta.teacherName, teacherNip: appState.meta.teacherNip
             };
         }
         function loadClassData(demo = false) {
@@ -1450,10 +1606,12 @@
                 rebuildSubjects();
                 appState.students = c.students || []; appState.tps = c.tps || {}; appState.scores = c.scores || {};
                 appState.legerExtras = c.legerExtras || { '1': {}, '2': {} };
+                appState.schedule = c.schedule || []; appState.journal = c.journal || {};
                 appState.meta.teacherName = c.teacherName || ''; appState.meta.teacherNip = c.teacherNip || '';
             } else {
                 appState.subjects = defaultSubjects(g);
                 rebuildSubjects();
+                appState.schedule = []; appState.journal = {};
                 appState.tps = {};
                 appState.subjects.forEach(x => { appState.tps[x.id] = (g === 5 && DEFAULT_TPS[x.id]) ? clone(DEFAULT_TPS[x.id]) : { '1': [], '2': [] }; });
                 if (demo) {
@@ -1494,7 +1652,7 @@
         function saveState(showNotification = false) {
             try {
                 stashClass();
-                const { students, tps, scores, legerExtras, subjects, ...persist } = appState;
+                const { students, tps, scores, legerExtras, subjects, schedule, journal, ...persist } = appState;
                 if (CLOUD.uid) { scheduleCloudSave(); } else { Persistence.save(JSON.stringify(persist)); }
                 const statusEl = document.getElementById('save-status');
                 if (statusEl && !CLOUD.uid) {
@@ -1513,7 +1671,7 @@
                 activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
                 rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
                 meta: { ...DEFAULT_META }, classes: {},
-                students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: []
+                students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
             };
             loadClassData(true);
             saveState(false);
@@ -1837,6 +1995,7 @@
 
             document.getElementById('sig-teacher-name').textContent = appState.meta.teacherName;
             document.getElementById('sig-teacher-nip').textContent = `NIP. ${appState.meta.teacherNip}`;
+            document.querySelectorAll('[data-meta=principalNip]').forEach(fitInput);
         }
 
         function handleMetaChange(inputEl) {
@@ -2829,6 +2988,7 @@
          */
         document.addEventListener('DOMContentLoaded', () => {
             initMobileNav();
+            initJournalUI();
             initAuthFlow();
 
             document.getElementById('semester-select').addEventListener('change', (e) => {
