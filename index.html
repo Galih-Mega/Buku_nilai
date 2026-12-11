@@ -536,6 +536,7 @@
                 <div class="text-center">
                     <div class="flex items-center justify-center gap-1">
                         <input type="text" data-meta="cityDate" onchange="handleMetaChange(this)" class="w-56 text-center bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1 focus:outline-none" value="Surabaya, 20 Desember 2025">
+                        <button type="button" onclick="setCityDateToday()" class="no-print shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300" title="Isi tanggal tanda tangan dengan tanggal hari ini">📅 Hari ini</button>
                     </div>
                     <p id="sig-role" class="font-semibold">Wali Kelas</p>
                     <div class="h-16 sm:h-20"></div>
@@ -545,6 +546,7 @@
             </div>
         </section>
 
+    <p id="print-date" class="hidden print-only text-[10px] text-slate-500 px-1"></p>
     </main>
 
     <!-- Footer -->
@@ -1060,6 +1062,23 @@
             const ok = await saveFile(fname, DL ? await blob.arrayBuffer() : blob);
             if (ok) { closeJournal(); showToast(`File Word "${fname}" berhasil diunduh!`, 'success'); }
         }
+
+        // ---- Tanggal pada hasil cetak ----
+        function formatTanggalID(d = new Date()) { return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        function setCityDateToday() {
+            const cur = (appState.meta.cityDate || '').trim();
+            const city = cur.includes(',') ? cur.split(',')[0].trim() : (cur && !/\d/.test(cur) ? cur : '');
+            appState.meta.cityDate = (city ? city + ', ' : '') + formatTanggalID();
+            syncIdentityInputs(); saveState(false);
+            showToast(city ? 'Tanggal tanda tangan diisi hari ini.' : 'Tanggal diisi hari ini. Tambahkan nama kota di depannya, mis. "Jember, ".', 'info');
+        }
+        function updatePrintDate() {
+            const el = document.getElementById('print-date'); if (!el) return;
+            const now = new Date();
+            const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+            el.textContent = `Dicetak pada ${formatTanggalID(now)} pukul ${jam} • ${classLabel()} • Semester ${appState.activeSemester}`;
+        }
+        window.addEventListener('beforeprint', updatePrintDate);
 
         // ---- Navigasi samping (drawer) untuk layar kecil / Android ----
         function updateMobileBar() {
