@@ -9,6 +9,7 @@
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- SheetJS (XLSX) CDN untuk Ekspor Excel (.xlsx) Asli yang Rapi -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
     <!-- Firebase (Auth + Firestore) -->
     <script type="module">
@@ -295,7 +296,7 @@
                         </button>
                         <div id="print-dropdown-menu" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 py-2 z-50 text-slate-800">
                             <div class="px-3.5 py-1.5 border-b border-slate-100">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">2 Opsi Cetak Dokumen (Landscape)</p>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">3 Opsi Cetak Dokumen</p>
                             </div>
                             <!-- Opsi Cetak 1 -->
                             <button type="button" onclick="triggerPrintMode('leger'); closeAllDropdowns();" class="w-full text-left px-3.5 py-2.5 hover:bg-emerald-50 flex items-start gap-2.5 transition">
@@ -323,6 +324,14 @@
                                     </div>
                                 </div>
                             </div>
+                            <!-- Opsi Cetak 3: Format Excel Rapor -->
+                            <button type="button" onclick="openRaporModal(); closeAllDropdowns();" class="w-full text-left px-3.5 py-2.5 hover:bg-amber-50 flex items-start gap-2.5 transition border-t border-slate-100">
+                                <span class="w-7 h-7 rounded-lg bg-amber-500 text-slate-950 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">3</span>
+                                <div>
+                                    <p class="text-xs font-bold text-slate-900">Opsi 3: Format Excel Rapor (T / R)</p>
+                                    <p class="text-[11px] text-slate-500">Isi otomatis file import nilai rapor sesuai kelas: Nilai Rapor + ketercapaian TP (T/R).</p>
+                                </div>
+                            </button>
                         </div>
                     </div>
 
@@ -732,6 +741,54 @@
             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5 shrink-0"><button type="button" onclick="closeSettings()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-200/70">Batal</button><button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800">Simpan Pengaturan</button></div>
         </div>
     </div>
+    <!-- Modal Format Excel Rapor -->
+    <div id="rapor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base font-bold">Cetak Format Excel Rapor</h3>
+                    <p class="text-xs text-slate-300 mt-0.5">Isi file import nilai rapor: Nilai Rapor + TP tercapai (T) / perlu peningkatan (R)</p>
+                </div>
+                <button type="button" onclick="closeRaporModal()" class="text-slate-400 hover:text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto">
+                <div class="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 leading-relaxed">
+                    Unggah file format import rapor <strong>kelas &amp; mapel yang sama</strong> (misalnya <em>f_nilai (4B) Bahasa Indonesia.xlsx</em>). Aplikasi hanya mengisi kolom <strong>Nilai Rapor</strong> dan <strong>TP</strong>; kode/ID tersembunyi, rumus validasi, dan format file tidak diubah.
+                    Aturan: nilai TP &ge; KKTP (<strong id="rp-kktp">70</strong>) = <strong>T</strong>, di bawah KKTP = <strong>R</strong>. Nilai Rapor = rata-rata TP &amp; SAS dari aplikasi (dibulatkan).
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mata pelajaran (data nilai)</label>
+                        <select id="rp-subject" onchange="raporBuildMapping()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Semester (Nilai Rapor)</label>
+                        <select id="rp-semester" onchange="raporBuildMapping()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="1">Semester 1 (Ganjil)</option>
+                            <option value="2">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">File Excel format rapor (.xlsx)</label>
+                    <input type="file" id="rp-file" accept=".xlsx" onchange="raporLoadFile(this.files[0])" class="block w-full text-xs text-slate-600 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-500">
+                </div>
+                <div id="rp-info" class="hidden text-xs rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 space-y-1"></div>
+                <div id="rp-map-wrap" class="hidden">
+                    <p class="text-xs font-semibold text-slate-600 mb-1.5">Pemetaan kolom TP di Excel &rarr; TP di aplikasi <span class="font-normal text-slate-400">(periksa, ubah jika perlu)</span></p>
+                    <div id="rp-map" class="space-y-1.5"></div>
+                </div>
+                <div id="rp-result" class="hidden text-xs rounded-xl border px-3.5 py-2.5 space-y-1"></div>
+            </div>
+            <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeRaporModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Tutup</button>
+                <button type="button" id="rp-go" onclick="raporExport()" disabled class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition disabled:opacity-40 disabled:cursor-not-allowed">Isi &amp; Unduh Excel</button>
+            </div>
+        </div>
+    </div>
+
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
             <div class="p-6">
@@ -2551,6 +2608,233 @@
                     renderAll();
                 }
                 setTimeout(() => window.print(), 150);
+            }
+        }
+
+
+        /**
+         * ============================================================================
+         * 7b. OPSI CETAK 3: FORMAT EXCEL RAPOR (NILAI RAPOR + TP T/R)
+         * Mengisi file import rapor langsung pada XML-nya, sehingga kolom tersembunyi
+         * (ID), rumus validasi, dan format asli file tetap utuh.
+         * ============================================================================
+         */
+        const RP = { zip: null, sheetPath: '', doc: null, fileName: '', title: '', students: [], tpCols: [], allTps: [] };
+        const rpEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const rpNorm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const rpColNum = ref => { const m = /^([A-Z]+)/.exec(ref); let n = 0; for (const ch of m[1]) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
+        const rpColName = n => { let s = ''; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+
+        function openRaporModal() {
+            if (typeof JSZip === 'undefined') { showToast('Library ZIP belum siap, periksa koneksi internet Anda.', 'error'); return; }
+            const picker = $id('print-subject-picker');
+            const regular = SUBJECTS.filter(s => !s.isRecap);
+            $id('rp-subject').innerHTML = regular.map(s => `<option value="${s.id}">${rpEsc(s.fullName)}</option>`).join('');
+            if (picker && picker.value) $id('rp-subject').value = picker.value;
+            $id('rp-semester').value = appState.activeSemester;
+            $id('rp-kktp').textContent = appState.kktp;
+            $id('rp-file').value = '';
+            ['rp-info', 'rp-map-wrap', 'rp-result'].forEach(i => $id(i).classList.add('hidden'));
+            $id('rp-go').disabled = true;
+            RP.zip = null;
+            const md = $id('rapor-modal'); md.classList.remove('hidden'); md.classList.add('flex');
+        }
+        function closeRaporModal() { const md = $id('rapor-modal'); md.classList.add('hidden'); md.classList.remove('flex'); }
+
+        function rpCellText(c, sst) {
+            if (!c) return '';
+            const t = c.getAttribute('t');
+            if (t === 'inlineStr') return Array.from(c.getElementsByTagName('t')).map(x => x.textContent).join('');
+            const v = c.getElementsByTagName('v')[0];
+            if (!v) return '';
+            return t === 's' ? (sst[Number(v.textContent)] || '') : v.textContent;
+        }
+
+        async function raporLoadFile(file) {
+            if (!file) return;
+            try {
+                const zip = await JSZip.loadAsync(await file.arrayBuffer());
+                const sheetPath = Object.keys(zip.files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0];
+                if (!sheetPath) throw new Error('Sheet tidak ditemukan');
+                const sst = [];
+                if (zip.file('xl/sharedStrings.xml')) {
+                    const sd = new DOMParser().parseFromString(await zip.file('xl/sharedStrings.xml').async('string'), 'application/xml');
+                    Array.from(sd.getElementsByTagName('si')).forEach(si => sst.push(Array.from(si.getElementsByTagName('t')).map(x => x.textContent).join('')));
+                }
+                const doc = new DOMParser().parseFromString(await zip.file(sheetPath).async('string'), 'application/xml');
+                if (doc.getElementsByTagName('parsererror').length) throw new Error('XML tidak valid');
+
+                const cells = {};
+                Array.from(doc.getElementsByTagName('c')).forEach(c => { cells[c.getAttribute('r')] = c; });
+                const txt = ref => rpCellText(cells[ref], sst).trim();
+
+                // Kolom TP: baris 6 mulai kolom H sampai sebelum "TR"
+                const tpCols = [];
+                for (let n = 8; n < 40; n++) {
+                    const code = txt(rpColName(n) + '6');
+                    if (!code || /^TR$/i.test(code)) break;
+                    tpCols.push({ col: rpColName(n), code, desc: txt(rpColName(n) + '5') });
+                }
+                if (!tpCols.length) throw new Error('Kolom TP (baris 6) tidak ditemukan. Pastikan ini file format import rapor.');
+
+                // Baris siswa: kolom A angka & kolom F (nama) terisi
+                const students = [];
+                for (let r = 7; r < 200; r++) {
+                    const a = txt('A' + r), name = txt('F' + r);
+                    if (!name || isNaN(Number(a)) || a === '') { if (r > 7 && !name && !a) break; continue; }
+                    students.push({ row: r, nisn: txt('E' + r), name });
+                }
+
+                RP.zip = zip; RP.sheetPath = sheetPath; RP.doc = doc; RP.fileName = file.name;
+                RP.title = txt('A1'); RP.students = students; RP.tpCols = tpCols;
+
+                // Deteksi mapel dari judul
+                const regular = SUBJECTS.filter(s => !s.isRecap);
+                const T = rpNorm(RP.title);
+                const hit = regular.find(s => T.includes(rpNorm(s.fullName)) || T.includes(rpNorm(s.base)));
+                if (hit) $id('rp-subject').value = hit.id;
+
+                const km = /KELAS\s*([0-9]+)\s*([A-Za-z]*)/i.exec(RP.title);
+                const info = $id('rp-info');
+                let html = `<p><strong>${rpEsc(RP.title.trim())}</strong></p><p>${students.length} siswa • ${tpCols.length} kolom TP (${rpEsc(tpCols[0].code)} – ${rpEsc(tpCols[tpCols.length - 1].code)})</p>`;
+                if (km && (km[1] !== String(appState.activeGrade) || (km[2] && km[2].toUpperCase() !== String(appState.activeRombel).toUpperCase()))) {
+                    html += `<p class="text-rose-700 font-semibold">⚠ File ini untuk kelas ${rpEsc(km[1] + km[2])}, sedangkan kelas aktif di aplikasi: ${rpEsc(appState.activeGrade + appState.activeRombel)}. Pindah ke kelas yang sesuai terlebih dahulu agar siswa cocok.</p>`;
+                }
+                info.innerHTML = html; info.classList.remove('hidden');
+                $id('rp-result').classList.add('hidden');
+                raporBuildMapping();
+            } catch (e) {
+                RP.zip = null; $id('rp-go').disabled = true;
+                showToast('Gagal membaca file Excel: ' + (e.message || e), 'error');
+            }
+        }
+
+        function raporBuildMapping() {
+            if (!RP.zip) return;
+            const subId = $id('rp-subject').value, sem = $id('rp-semester').value;
+            const all = [];
+            ['1', '2'].forEach(s => ((appState.tps[subId] && appState.tps[subId][s]) || []).forEach(tp => all.push({ sem: s, tp })));
+            RP.allTps = all;
+            const semList = all.filter(x => x.sem === sem);
+            // Default: jika jumlah kolom Excel = total TP setahun, petakan berurutan se-tahun; selain itu per semester
+            const base = RP.tpCols.length === all.length ? all : semList;
+            const opts = ['<option value="">— kosongkan —</option>'].concat(all.map((x, i) =>
+                `<option value="${i}">Sem ${x.sem} • ${rpEsc(x.tp.code)} — ${rpEsc((x.tp.desc || '').slice(0, 45))}</option>`));
+            $id('rp-map').innerHTML = RP.tpCols.map((c, i) => {
+                const def = base[i] ? all.indexOf(base[i]) : '';
+                return `<div class="flex flex-col sm:flex-row sm:items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5">
+                    <div class="sm:w-1/2 text-[11px] text-slate-600"><strong class="text-slate-900">${rpEsc(c.code)}</strong> ${rpEsc((c.desc || '').slice(0, 70))}</div>
+                    <select data-rp-col="${c.col}" class="sm:w-1/2 text-xs px-2 py-1.5 rounded-lg border border-slate-300 bg-white">${opts.join('').replace(`value="${def}"`, `value="${def}" selected`)}</select></div>`;
+            }).join('');
+            $id('rp-map-wrap').classList.remove('hidden');
+            $id('rp-go').disabled = false;
+        }
+
+        function rpSetCell(doc, ref, value) {
+            let c = Array.from(doc.getElementsByTagName('c')).find(x => x.getAttribute('r') === ref);
+            if (!c) {
+                const rn = ref.replace(/^[A-Z]+/, '');
+                const row = Array.from(doc.getElementsByTagName('row')).find(x => x.getAttribute('r') === rn);
+                if (!row) return;
+                c = doc.createElementNS(row.namespaceURI, 'c'); c.setAttribute('r', ref);
+                const after = Array.from(row.getElementsByTagName('c')).find(x => rpColNum(x.getAttribute('r')) > rpColNum(ref));
+                row.insertBefore(c, after || null);
+            }
+            Array.from(c.childNodes).forEach(n => { if (n.nodeName !== 'f') c.removeChild(n); });
+            c.removeAttribute('t');
+            if (value === '' || value === null || value === undefined) return;
+            const ns = c.namespaceURI;
+            if (typeof value === 'number') {
+                const v = doc.createElementNS(ns, 'v'); v.textContent = String(value); c.appendChild(v);
+            } else {
+                c.setAttribute('t', 'inlineStr');
+                const is = doc.createElementNS(ns, 'is'), t = doc.createElementNS(ns, 't');
+                t.textContent = String(value); is.appendChild(t); c.appendChild(is);
+            }
+        }
+        function rpSetFormulaCache(doc, ref, value) {
+            const c = Array.from(doc.getElementsByTagName('c')).find(x => x.getAttribute('r') === ref);
+            if (!c) return;
+            Array.from(c.getElementsByTagName('v')).forEach(v => c.removeChild(v));
+            if (typeof value === 'number') { c.removeAttribute('t'); }
+            else c.setAttribute('t', 'str');
+            const v = doc.createElementNS(c.namespaceURI, 'v'); v.textContent = String(value); c.appendChild(v);
+        }
+
+        async function raporExport() {
+            if (!RP.zip) return;
+            try {
+                const subId = $id('rp-subject').value, sem = $id('rp-semester').value;
+                const sub = SUBJECTS.find(s => s.id === subId);
+                const mapping = Array.from(document.querySelectorAll('#rp-map select')).map(sel => ({ col: sel.dataset.rpCol, idx: sel.value === '' ? null : Number(sel.value) }));
+                const doc = RP.doc;
+
+                // Indeks siswa aplikasi: NISN → NIS → Nama
+                const byNisn = {}, byNis = {}, byName = {};
+                appState.students.forEach(s => {
+                    if (s.nisn) byNisn[String(s.nisn).trim()] = s;
+                    if (s.nis) byNis[String(s.nis).trim()] = s;
+                    byName[rpNorm(s.name)] = s;
+                });
+
+                const missing = [], invalid = [];
+                let filled = 0;
+                RP.students.forEach(row => {
+                    const stu = byNisn[row.nisn] || byNis[row.nisn] || byName[rpNorm(row.name)];
+                    if (!stu) { missing.push(row.name); return; }
+                    filled++;
+                    const res = calculateStudentSubjectResult(subId, sem, stu.id);
+                    const nr = res.nr !== null ? Math.round(res.nr) : '';
+                    rpSetCell(doc, 'G' + row.row, nr);
+
+                    let cR = 0, cT = 0;
+                    mapping.forEach(m => {
+                        let val = '';
+                        if (m.idx !== null && RP.allTps[m.idx]) {
+                            const { sem: ts, tp } = RP.allTps[m.idx];
+                            const raw = ensureStudentScoreEntry(subId, ts, stu.id).tps[tp.id];
+                            if (raw !== '' && raw !== null && raw !== undefined && !isNaN(Number(raw))) val = Number(raw) >= appState.kktp ? 'T' : 'R';
+                        }
+                        if (val === 'R') cR++; if (val === 'T') cT++;
+                        rpSetCell(doc, m.col + row.row, val);
+                    });
+
+                    // Cache hasil rumus validasi (Excel tetap menghitung ulang saat dibuka)
+                    let status = '';
+                    if (nr !== '') status = nr === 100 ? (cR > 0 ? 'Tidak Valid' : (cR + cT) > 0 ? 'Valid' : 'Tidak Valid') : (cR === 0 ? 'Tidak Valid' : (cR + cT) > 0 ? 'Valid' : 'Tidak Valid');
+                    rpSetFormulaCache(doc, 'P' + row.row, cR);
+                    rpSetFormulaCache(doc, 'Q' + row.row, cT);
+                    rpSetFormulaCache(doc, 'R' + row.row, status);
+                    if (status === 'Tidak Valid') invalid.push({ name: row.name, nr, cR, cT });
+                });
+
+                let xml = new XMLSerializer().serializeToString(doc);
+                if (!/^<\?xml/.test(xml)) xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + xml;
+                RP.zip.file(RP.sheetPath, xml);
+
+                // Paksa hitung ulang rumus saat dibuka
+                const wbf = RP.zip.file('xl/workbook.xml');
+                if (wbf) {
+                    let wx = await wbf.async('string');
+                    wx = /<calcPr[^>]*\/>/.test(wx)
+                        ? wx.replace(/<calcPr([^>]*?)\/>/, (m, a) => /fullCalcOnLoad/.test(a) ? m : `<calcPr${a} fullCalcOnLoad="1"/>`)
+                        : wx.replace('</workbook>', '<calcPr fullCalcOnLoad="1"/></workbook>');
+                    RP.zip.file('xl/workbook.xml', wx);
+                }
+
+                const buf = await RP.zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const ok = await saveFile(RP.fileName, DL ? buf : new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+
+                const box = $id('rp-result');
+                let h = `<p class="font-bold">${filled} dari ${RP.students.length} siswa terisi — ${rpEsc(sub ? sub.fullName : '')}, Semester ${sem}.</p>`;
+                if (missing.length) h += `<p class="text-rose-700">Tidak ditemukan di aplikasi (dilewati): ${rpEsc(missing.join(', '))}</p>`;
+                if (invalid.length) h += `<p class="text-amber-800">Status validasi “Tidak Valid” pada ${invalid.length} siswa: ${rpEsc(invalid.map(i => `${i.name} (NR ${i.nr}, T=${i.cT}, R=${i.cR})`).join('; '))}. Aturan import: nilai rapor &lt; 100 wajib minimal 1 R dan 1 T; nilai 100 tidak boleh ada R. Sesuaikan manual di Excel bila perlu.</p>`;
+                else h += `<p class="text-emerald-700">Semua baris terisi berstatus Valid.</p>`;
+                box.className = 'text-xs rounded-xl border px-3.5 py-2.5 space-y-1 ' + (invalid.length || missing.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-300 bg-emerald-50');
+                box.innerHTML = h;
+                if (ok) showToast(`Format rapor "${RP.fileName}" berhasil diisi dan diunduh!`, 'success');
+            } catch (e) {
+                showToast('Gagal mengisi file rapor: ' + (e.message || e), 'error');
             }
         }
 
