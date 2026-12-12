@@ -68,6 +68,14 @@
     </script>
 
     <style>
+        /* Header ringkas yang tetap mengikuti saat scroll (desktop): hanya tab mapel */
+        @media (min-width: 1024px) {
+            #app-header.hdr-compact #hdr-top { display: none; }
+            #app-header.hdr-compact nav { margin-top: 0 !important; padding-top: 0 !important; border-top: 0 !important; }
+            #app-header.hdr-compact > div.max-w-7xl { padding-top: .5rem; padding-bottom: .5rem; }
+            #hdr-toggle { display: inline-flex; }
+        }
+        #hdr-toggle { display: none; }
         @media (max-width: 1023px) {
             #side-drawer .drawer-controls { display: flex; flex-direction: column; align-items: stretch; gap: .5rem; }
             #side-drawer .drawer-controls > * { width: 100%; }
@@ -189,7 +197,7 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
     <!-- Top Navigation / Header -->
-    <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30 no-print">
+    <header id="app-header" class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30 no-print">
         <div id="mobile-bar" class="lg:hidden flex items-center gap-3 px-3 py-2.5">
             <button id="btn-drawer" type="button" aria-label="Buka menu" class="w-10 h-10 shrink-0 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -198,7 +206,7 @@
             <span id="mbar-sync" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" title="Status simpan"></span>
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div id="hdr-top" class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <!-- Brand & Identitas -->
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-xl bg-emerald-600/20 border border-emerald-500/30 flex items-center justify-center shrink-0 text-emerald-400">
@@ -3315,6 +3323,86 @@
             document.getElementById('rombel-select').addEventListener('change', e => switchClass(appState.activeGrade, e.target.value));
             document.getElementById('btn-open-tp-modal').addEventListener('click', openTpModal);
         });
+    </script>
+    <script>
+        (function () {
+            const hdr = document.getElementById('app-header');
+            if (!hdr) return;
+            // tombol ringkas/lengkap di ujung kanan baris tab (hanya tampil saat mode ringkas)
+            const nav = hdr.querySelector('nav');
+            const tog = document.createElement('button');
+            tog.id = 'hdr-toggle'; tog.type = 'button'; tog.title = 'Tampilkan / sembunyikan menu lengkap';
+            tog.className = 'items-center gap-1 ml-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 shrink-0';
+            tog.innerHTML = '<span id="hdr-toggle-ico">⚙</span><span>Menu</span>';
+            tog.style.display = 'none';
+            const tabs = document.getElementById('subject-tabs');
+            if (tabs) tabs.appendChild(tog);
+            let expanded = false, compact = false;
+            const busy = () => !!document.querySelector('#print-dropdown-menu:not(.hidden), #excel-dropdown-menu:not(.hidden)');
+            function apply() {
+                const c = compact && !expanded;
+                hdr.classList.toggle('hdr-compact', c);
+                tog.style.display = compact && window.innerWidth >= 1024 ? '' : 'none';
+                tog.querySelector('#hdr-toggle-ico').textContent = expanded ? '▲' : '⚙';
+            }
+            function onScroll() {
+                const y = window.scrollY;
+                if (y < 60) { compact = false; expanded = false; }
+                else if (y > 140 && !busy()) compact = true;
+                apply();
+            }
+            let t = false;
+            window.addEventListener('scroll', () => { if (!t) { t = true; requestAnimationFrame(() => { t = false; onScroll(); }); } }, { passive: true });
+            window.addEventListener('resize', apply);
+            tog.addEventListener('click', () => { expanded = !expanded; apply(); });
+            // renderTabs mengosongkan #subject-tabs; pasang ulang tombol bila hilang
+            if (tabs) new MutationObserver(() => { if (!tog.isConnected) tabs.appendChild(tog); }).observe(tabs, { childList: true });
+            window.addEventListener('beforeprint', () => { hdr.classList.remove('hdr-compact'); });
+            window.addEventListener('afterprint', apply);
+        })();
+    </script>
+    <script>
+        /* Navigasi antar kotak nilai (TP & SAS) memakai tombol panah keyboard (Enter = turun) */
+        (function () {
+            const SEL = 'input[type="number"][data-student-id]';
+            const keyOf = el => el.dataset.studentId + '|' + (el.dataset.type === 'sas' ? 'sas' : el.dataset.tpId);
+            function findByKey(k) { return Array.from(document.querySelectorAll(SEL)).find(el => keyOf(el) === k); }
+            function focusSel(el) { if (el) { el.focus(); try { el.select(); } catch (e) {} } }
+
+            document.addEventListener('keydown', function (e) {
+                const el = e.target;
+                if (!(el instanceof HTMLInputElement) || !el.matches(SEL)) return;
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const dir = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Enter: [1, 0] }[e.key];
+                if (!dir) return;
+                e.preventDefault();
+
+                const tr = el.closest('tr'); if (!tr) return;
+                const rows = Array.from(tr.parentElement.children).filter(r => r.querySelector(SEL));
+                const r = rows.indexOf(tr);
+                const cols = Array.from(tr.querySelectorAll(SEL));
+                const c = cols.indexOf(el);
+                const nr = Math.min(rows.length - 1, Math.max(0, r + dir[0]));
+                const rowInputs = Array.from(rows[nr].querySelectorAll(SEL));
+                const nc = Math.min(rowInputs.length - 1, Math.max(0, c + dir[1]));
+                const target = rowInputs[nc];
+                if (!target || target === el) { focusSel(el); return; }
+
+                const targetKey = keyOf(target);
+                if (el.value !== el.defaultValue) {
+                    // simpan nilai dulu (tabel dirender ulang), lalu pindah fokus ke kotak tujuan
+                    handleScoreChange(el);
+                    focusSel(findByKey(targetKey));
+                } else {
+                    focusSel(target);
+                }
+            });
+
+            // pilih seluruh isi kotak saat fokus agar langsung bisa ditimpa
+            document.addEventListener('focusin', function (e) {
+                if (e.target instanceof HTMLInputElement && e.target.matches(SEL)) { try { e.target.select(); } catch (x) {} }
+            });
+        })();
     </script>
 </body>
 </html>
