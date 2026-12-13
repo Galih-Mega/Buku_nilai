@@ -130,7 +130,7 @@ var L=[["Kurikulum Kemendikdasmen","Dokumen CP resmi per mata pelajaran dan fase
 $("links").innerHTML=L.map(function(x){return '<a href="'+x[2]+'" target="_blank" rel="noopener noreferrer"><b>'+x[0]+'</b><span>'+x[1]+'</span></a>'}).join("")}
 $("goq").onclick=links;links();
 /* TP */
-var V=[["mengidentifikasi","menjelaskan","menguraikan"],["menerapkan","memecahkan","menyusun"],["mengevaluasi","menyimpulkan","merefleksikan"]];
+var VERB_TP=[["mengidentifikasi","menjelaskan","menguraikan"],["menerapkan","memecahkan","menyusun"],["mengevaluasi","menyimpulkan","merefleksikan"]];
 function mkTP(){
 var cp=$("cp").value.trim(),t=$("tpt").value.trim(),lv=$("tpl").value,out=[];
 var S=cp.split(/(?<=[.;])\s+|\n+/).map(function(s){return s.replace(/^[\s\-•\d.)]+/,"").replace(/[.;]\s*$/,"").trim()}).filter(function(s){return s.length>12});
@@ -140,13 +140,8 @@ var low=s.charAt(0).toLowerCase()+s.slice(1);
 var l=lv==="mix"?Math.min(2,Math.floor(i*3/Math.max(S.length,1))):+lv;
 var core=/^peserta didik/i.test(s)?s.replace(/^peserta didik\s*(mampu)?\s*/i,""):low;
 out.push("Peserta didik mampu "+core+(t&&core.toLowerCase().indexOf(t.toLowerCase())<0?" pada topik "+t:"")+".")});
-if(t){[0,1,2].forEach(function(l){out.push("Peserta didik mampu "+V[l][0]+" "+t.toLowerCase()+" "+["dengan tepat","dalam situasi nyata","melalui refleksi hasil belajar"][l]+".")})}
+if(t){[0,1,2].forEach(function(l){out.push("Peserta didik mampu "+VERB_TP[l][0]+" "+t.toLowerCase()+" "+["dengan tepat","dalam situasi nyata","melalui refleksi hasil belajar"][l]+".")})}
 $("tplist").innerHTML=out.length?out.map(function(x){return '<li contenteditable="true">'+esc(x)+'</li>'}).join(""):'<li>Isi teks CP atau topik terlebih dahulu.</li>'}
-$("mktp").onclick=mkTP;
-function copy(txt,btn){var o=btn.textContent;function ok(){btn.textContent="Tersalin";setTimeout(function(){btn.textContent=o},1500)}
-try{navigator.clipboard.writeText(txt).then(ok,function(){fb()})}catch(e){fb()}
-function fb(){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}
-$("cptp").onclick=function(){var items=[].map.call($("tplist").children,function(l){return l.textContent});copy(items.join("\n"),$("cptp"));$("mtp").value=items.join("\n")};
 /* Modul */
 var G={SD:["Kelas 1","Kelas 2","Kelas 3","Kelas 4","Kelas 5","Kelas 6"],SMP:["Kelas 7","Kelas 8","Kelas 9"],SMA:["Kelas 10","Kelas 11","Kelas 12"]};G.SMK=G.SMA;G.MA=G.SMA;G.MI=G.SD;G.MTs=G.SMP;
 function ph(k){var n=+k.replace(/\D/g,"");return n<=2?"A":n<=4?"B":n<=6?"C":n<=9?"D":n===10?"E":"F"}
