@@ -94,7 +94,8 @@ textarea{min-height:92px;resize:vertical}
 <textarea id="mtp" placeholder="Tempel dari tab Draf TP atau tulis sendiri"></textarea>
 <label style="margin-top:12px">Dimensi Profil Lulusan</label>
 <div class="ck" id="dim"></div>
-<div class="row"><button class="btn" id="mk">Buat modul ajar</button></div>
+<div class="row"><button class="btn" id="mk">Buat modul ajar (template)</button><button class="btn s" id="ai">Buat dengan AI (Gemini)</button></div>
+<p class="note hid" id="aist" role="status"></p>
 </section>
 
 <section id="res" class="card hid">
@@ -105,6 +106,8 @@ textarea{min-height:92px;resize:vertical}
 </div>
 <script>
 (function(){
+/* Tempel URL Web app Apps Script (berakhiran /exec) di antara tanda kutip */
+var APPS_SCRIPT_URL="";
 var $=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 /* Tab */
@@ -170,6 +173,18 @@ var h='<h2>MODUL AJAR<br>'+v("mp")+' – '+T+'</h2>'+
 '<h3>I. Refleksi Guru</h3>'+ul(["Bagian mana yang berjalan baik dan perlu dipertahankan?","Bagian mana yang perlu diperbaiki pada pertemuan berikutnya?"])+
 '<br><table><tr><td width="50%" style="text-align:center">Mengetahui,<br>Kepala Satuan Pendidikan<br><br><br><br>(................................)</td><td style="text-align:center">Guru Mata Pelajaran<br><br><br><br><br>('+v("gr")+')</td></tr></table>';
 $("out").innerHTML=h;$("res").classList.remove("hid");$("res").scrollIntoView({behavior:"smooth"})};
+$("ai").onclick=function(){
+var st=$("aist"),b=$("ai");st.classList.remove("hid");
+if(!APPS_SCRIPT_URL){st.textContent="Alamat Apps Script belum diisi pada file modul-ajar.html.";return}
+var dm=[].filter.call(document.querySelectorAll("#dim input"),function(c){return c.checked}).map(function(c){return c.value}).join(", ");
+var d={jenjang:$("jj").value,kelas:$("kl").value,fase:$("fs").value,mapel:$("mp").value.trim(),topik:$("tpk").value.trim(),durasi:$("du").value,model:$("md").value,dimensi:dm,tp:$("mtp").value};
+if(!d.mapel||!d.topik){st.textContent="Isi mata pelajaran dan topik terlebih dahulu.";return}
+b.disabled=true;st.textContent="Gemini sedang menyusun modul, tunggu sekitar 10–30 detik…";
+fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){
+if(j.error)throw new Error(j.error);
+$("out").innerHTML='<h2>MODUL AJAR<br>'+esc(d.mapel)+' – '+esc(d.topik)+'</h2><div style="white-space:pre-wrap">'+esc(j.teks)+'</div>';
+$("res").classList.remove("hid");st.textContent="Selesai. Periksa isinya sebelum dipakai.";$("res").scrollIntoView({behavior:"smooth"})
+}).catch(function(e){st.textContent="Gagal: "+e.message}).then(function(){b.disabled=false})};
 $("cp2").onclick=function(){copy($("out").innerText,$("cp2"))};
 })();
 </script>
