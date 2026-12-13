@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Penyusun Modul Ajar, TP &amp; CP Gratis</title>
+<meta name="claude:search" content="Alat gratis untuk guru Indonesia: menyusun draf Tujuan Pembelajaran (TP) dari Capaian Pembelajaran (CP), membuat modul ajar Kurikulum Merdeka berbasis pembelajaran mendalam, dan mencari CP resmi lewat tautan sumber pemerintah. Tanpa API key, berjalan di browser. Mirip generator RPP.">
+<style>
+:root{--bg:#f3f1ea;--sf:#fffdf8;--tx:#1d2a26;--mu:#5d6b66;--ln:#d6d2c4;--ac:#0f6b56;--ac2:#e9f2ee;--wn:#8a5a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131a18;--sf:#1b2522;--tx:#e8eeeb;--mu:#9fb0aa;--ln:#2e3b37;--ac:#5fd1b0;--ac2:#1f3730;--wn:#e6b85c}}
+:root[data-theme="dark"]{--bg:#131a18;--sf:#1b2522;--tx:#e8eeeb;--mu:#9fb0aa;--ln:#2e3b37;--ac:#5fd1b0;--ac2:#1f3730;--wn:#e6b85c}
+*{box-sizing:border-box}html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Georgia,"Times New Roman",serif}
+.w{max-width:960px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 clamp(1.6rem,4vw,2.3rem)/1.2 "Trebuchet MS",Verdana,sans-serif;margin:8px 0 6px}
+h2{font:700 1.1rem "Trebuchet MS",Verdana,sans-serif;margin:0 0 10px}
+p.l{color:var(--mu);margin:0 0 18px;max-width:62ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{font:600 .9rem "Trebuchet MS",Verdana,sans-serif;padding:9px 14px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:18px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label{display:block;font:600 .82rem "Trebuchet MS",Verdana,sans-serif;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:.95rem;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--tx)}
+textarea{min-height:92px;resize:vertical}
+.ck{display:flex;flex-wrap:wrap;gap:6px 14px}.ck label{font-weight:400;display:flex;gap:6px;align-items:center;margin:0}.ck input{width:auto}
+.btn{font:700 .95rem "Trebuchet MS",Verdana,sans-serif;padding:11px 18px;border-radius:8px;border:0;background:var(--ac);color:var(--bg);cursor:pointer}
+.btn.s{background:var(--ac2);color:var(--ac);border:1px solid var(--ln)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:.85rem;color:var(--mu);border-left:3px solid var(--wn);padding:2px 10px;margin:12px 0}
+.lk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.lk a{display:block;padding:12px;border:1px solid var(--ln);border-radius:8px;text-decoration:none;color:var(--tx);background:var(--bg)}
+.lk a b{display:block;color:var(--ac);font-family:"Trebuchet MS",Verdana,sans-serif}.lk a span{font-size:.85rem;color:var(--mu)}
+#out{background:#fff;color:#111;border:1px solid var(--ln);border-radius:10px;padding:24px;font:14px/1.55 "Times New Roman",serif}
+#out h3{font:700 15px "Times New Roman",serif;margin:16px 0 4px;border-bottom:1px solid #999}
+#out table{border-collapse:collapse;width:100%;margin:6px 0}#out td,#out th{border:1px solid #777;padding:4px 7px;vertical-align:top;text-align:left}
+#out h2{text-align:center;font-size:18px;margin:0 0 10px}
+.tp li{margin-bottom:6px}.hid{display:none}
+@media print{body{background:#fff}.w>*:not(#res){display:none!important}#res .row,#res .note{display:none}#out{border:0;padding:0}}
+</style>
+</head>
+<body>
+<div class="w">
+<a href="index.html" style="color:var(--ac);font:600 .9rem 'Trebuchet MS',Verdana,sans-serif;text-decoration:none">&larr; Kembali ke Buku Nilai</a>
+<h1>Penyusun Modul Ajar, TP &amp; CP</h1>
+<p class="l">Susun draf Tujuan Pembelajaran dari CP, buat modul ajar berpendekatan pembelajaran mendalam, dan cari CP resmi. Gratis, tanpa API key, semua berjalan di browser Anda.</p>
+
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="cari">Cari CP resmi</button>
+<button role="tab" aria-selected="false" data-t="tp">Draf TP dari CP</button>
+<button role="tab" aria-selected="false" data-t="modul">Buat modul ajar</button>
+</div>
+
+<section id="cari" class="card">
+<h2>Cari Capaian Pembelajaran resmi</h2>
+<div class="g">
+<div><label for="q">Mata pelajaran</label><input id="q" placeholder="Contoh: Matematika"></div>
+<div><label for="qf">Fase</label><select id="qf"><option value="">Semua fase</option><option>Fase A</option><option>Fase B</option><option>Fase C</option><option>Fase D</option><option>Fase E</option><option>Fase F</option></select></div>
+</div>
+<div class="row"><button class="btn" id="goq">Buka pencarian</button></div>
+<p class="note">Teks CP harus disalin dari dokumen resmi agar sesuai aturan terbaru. Tombol di bawah membuka sumber pemerintah dan pencarian yang sudah diisi. Tempel hasilnya di tab “Draf TP dari CP”.</p>
+<div class="lk" id="links"></div>
+</section>
+
+<section id="tp" class="card hid">
+<h2>Ubah CP menjadi draf Tujuan Pembelajaran</h2>
+<label for="cp">Teks CP (tempel dari dokumen resmi)</label>
+<textarea id="cp" placeholder="Tempel CP per elemen. Pisahkan kalimat dengan titik."></textarea>
+<div class="g" style="margin-top:10px">
+<div><label for="tpt">Topik / materi (opsional)</label><input id="tpt" placeholder="Contoh: Bilangan pecahan"></div>
+<div><label for="tpl">Tingkat berpikir</label><select id="tpl"><option value="mix">Bertahap (memahami → mereflesikan)</option><option value="0">Memahami</option><option value="1">Mengaplikasi</option><option value="2">Merefleksi</option></select></div>
+</div>
+<div class="row"><button class="btn" id="mktp">Buat draf TP</button><button class="btn s" id="cptp">Salin TP</button></div>
+<ol class="tp" id="tplist"></ol>
+<p class="note">Ini draf berbasis pola kalimat, bukan hasil AI. Periksa dan sesuaikan dengan kondisi murid Anda sebelum dipakai.</p>
+</section>
+
+<section id="modul" class="card hid">
+<h2>Data modul ajar</h2>
+<div class="g">
+<div><label for="jj">Jenjang</label><select id="jj"><option>SD</option><option>SMP</option><option selected>SMA</option><option>SMK</option><option>MI</option><option>MTs</option><option>MA</option></select></div>
+<div><label for="kl">Kelas</label><select id="kl"></select></div>
+<div><label for="fs">Fase (otomatis)</label><input id="fs" readonly></div>
+<div><label for="sm">Semester</label><select id="sm"><option>Ganjil</option><option>Genap</option></select></div>
+<div><label for="sk">Satuan pendidikan</label><input id="sk"></div>
+<div><label for="gr">Nama guru</label><input id="gr"></div>
+<div><label for="mp">Mata pelajaran</label><input id="mp"></div>
+<div><label for="tpk">Topik</label><input id="tpk"></div>
+<div><label for="du">Alokasi waktu</label><input id="du" value="2 x 45 menit"></div>
+<div><label for="md">Model pembelajaran</label><select id="md"><option>Problem-Based Learning</option><option>Project-Based Learning</option><option>Discovery Learning</option><option>Inquiry Learning</option><option>Pembelajaran Berdiferensiasi</option></select></div>
+</div>
+<label for="mtp" style="margin-top:12px">Tujuan Pembelajaran (satu per baris)</label>
+<textarea id="mtp" placeholder="Tempel dari tab Draf TP atau tulis sendiri"></textarea>
+<label style="margin-top:12px">Dimensi Profil Lulusan</label>
+<div class="ck" id="dim"></div>
+<div class="row"><button class="btn" id="mk">Buat modul ajar</button></div>
+</section>
+
+<section id="res" class="card hid">
+<div class="row" style="margin:0 0 12px"><button class="btn" id="cp2">Salin teks modul</button></div>
+<p class="note">Untuk menyimpan sebagai PDF, gunakan Export → PDF pada halaman artefak ini. Untuk Word, tempel hasil salinan ke dokumen Word.</p>
+<div id="out"></div>
+</section>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* Tab */
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){
+document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b)});
+["cari","tp","modul"].forEach(function(t){$(t).classList.toggle("hid",t!==b.dataset.t)});$("res").classList.add("hid")}});
+/* Cari */
+function links(){
+var m=$("q").value.trim(),f=$("qf").value,k=encodeURIComponent(("capaian pembelajaran "+m+" "+f).trim());
+var L=[["Kurikulum Kemendikdasmen","Dokumen CP resmi per mata pelajaran dan fase","https://kurikulum.kemendikdasmen.go.id/"],
+["Pencarian web: CP "+(m||"mata pelajaran"),"Cari berkas CP terbaru (PDF)","https://www.google.com/search?q="+k+"+kemendikdasmen+filetype%3Apdf"],
+["Portal Rumah Pendidikan","Akses Platform Merdeka Mengajar dan perangkat ajar","https://pusatinformasi.kemendikdasmen.go.id/"],
+["Contoh ajar &amp; ATP resmi","Pencarian contoh alur tujuan pembelajaran","https://www.google.com/search?q=alur+tujuan+pembelajaran+"+encodeURIComponent(m+" "+f)]];
+$("links").innerHTML=L.map(function(x){return '<a href="'+x[2]+'" target="_blank" rel="noopener noreferrer"><b>'+x[0]+'</b><span>'+x[1]+'</span></a>'}).join("")}
+$("goq").onclick=links;links();
+/* TP */
+var V=[["mengidentifikasi","menjelaskan","menguraikan"],["menerapkan","memecahkan","menyusun"],["mengevaluasi","menyimpulkan","merefleksikan"]];
+function mkTP(){
+var cp=$("cp").value.trim(),t=$("tpt").value.trim(),lv=$("tpl").value,out=[];
+var S=cp.split(/(?<=[.;])\s+|\n+/).map(function(s){return s.replace(/^[\s\-•\d.)]+/,"").replace(/[.;]\s*$/,"").trim()}).filter(function(s){return s.length>12});
+if(!S.length&&t)S=[t];
+S.forEach(function(s,i){
+var low=s.charAt(0).toLowerCase()+s.slice(1);
+var l=lv==="mix"?Math.min(2,Math.floor(i*3/Math.max(S.length,1))):+lv;
+var core=/^peserta didik/i.test(s)?s.replace(/^peserta didik\s*(mampu)?\s*/i,""):low;
+out.push("Peserta didik mampu "+core+(t&&core.toLowerCase().indexOf(t.toLowerCase())<0?" pada topik "+t:"")+".")});
+if(t){[0,1,2].forEach(function(l){out.push("Peserta didik mampu "+V[l][0]+" "+t.toLowerCase()+" "+["dengan tepat","dalam situasi nyata","melalui refleksi hasil belajar"][l]+".")})}
+$("tplist").innerHTML=out.length?out.map(function(x){return '<li contenteditable="true">'+esc(x)+'</li>'}).join(""):'<li>Isi teks CP atau topik terlebih dahulu.</li>'}
+$("mktp").onclick=mkTP;
+function copy(txt,btn){var o=btn.textContent;function ok(){btn.textContent="Tersalin";setTimeout(function(){btn.textContent=o},1500)}
+try{navigator.clipboard.writeText(txt).then(ok,function(){fb()})}catch(e){fb()}
+function fb(){var a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){}a.remove()}}
+$("cptp").onclick=function(){var items=[].map.call($("tplist").children,function(l){return l.textContent});copy(items.join("\n"),$("cptp"));$("mtp").value=items.join("\n")};
+/* Modul */
+var G={SD:["Kelas 1","Kelas 2","Kelas 3","Kelas 4","Kelas 5","Kelas 6"],SMP:["Kelas 7","Kelas 8","Kelas 9"],SMA:["Kelas 10","Kelas 11","Kelas 12"]};G.SMK=G.SMA;G.MA=G.SMA;G.MI=G.SD;G.MTs=G.SMP;
+function ph(k){var n=+k.replace(/\D/g,"");return n<=2?"A":n<=4?"B":n<=6?"C":n<=9?"D":n===10?"E":"F"}
+function kls(){$("kl").innerHTML=G[$("jj").value].map(function(k){return "<option>"+k+"</option>"}).join("");$("fs").value="Fase "+ph($("kl").value)}
+$("jj").onchange=kls;$("kl").onchange=function(){$("fs").value="Fase "+ph($("kl").value)};kls();
+var D=["Keimanan dan Ketakwaan terhadap Tuhan YME","Kewargaan","Penalaran Kritis","Kreativitas","Kolaborasi","Kemandirian","Kesehatan","Komunikasi"];
+$("dim").innerHTML=D.map(function(d,i){return '<label><input type="checkbox" value="'+d+'"'+(i==2||i==3||i==4?" checked":"")+'>'+d+'</label>'}).join("");
+function ul(a){return "<ul>"+a.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>"}
+$("mk").onclick=function(){
+var v=function(i){return esc($(i).value.trim())||"…"};
+var t=$("tpk").value.trim()||"topik pembelajaran";var T=esc(t);
+var tps=$("mtp").value.split("\n").map(function(s){return s.trim()}).filter(Boolean).map(esc);
+if(!tps.length)tps=["Peserta didik mampu memahami "+T+".","Peserta didik mampu menerapkan "+T+" dalam konteks nyata.","Peserta didik mampu merefleksikan proses belajar tentang "+T+"."];
+var dm=[].filter.call(document.querySelectorAll("#dim input"),function(c){return c.checked}).map(function(c){return c.value});
+var h='<h2>MODUL AJAR<br>'+v("mp")+' – '+T+'</h2>'+
+'<table><tr><td width="30%">Satuan pendidikan</td><td>'+v("sk")+'</td></tr><tr><td>Penyusun</td><td>'+v("gr")+'</td></tr><tr><td>Jenjang / kelas / fase</td><td>'+esc($("jj").value)+' / '+esc($("kl").value)+' / '+esc($("fs").value)+'</td></tr><tr><td>Semester</td><td>'+esc($("sm").value)+'</td></tr><tr><td>Alokasi waktu</td><td>'+v("du")+'</td></tr><tr><td>Model pembelajaran</td><td>'+esc($("md").value)+'</td></tr></table>'+
+'<h3>A. Tujuan Pembelajaran</h3>'+ul(tps)+
+'<h3>B. Dimensi Profil Lulusan</h3>'+ul(dm.length?dm.map(esc):["(belum dipilih)"])+
+'<h3>C. Kesiapan dan Target Peserta Didik</h3>'+ul(["Pengetahuan awal tentang "+T+" dipetakan lewat asesmen diagnostik singkat.","Peserta didik dikelompokkan menurut kesiapan, minat, dan gaya belajar (diferensiasi)."])+
+'<h3>D. Pemahaman Bermakna dan Pertanyaan Pemantik</h3>'+ul(["Mengapa "+T+" penting dalam kehidupan sehari-hari?","Bagaimana "+T+" dapat dimanfaatkan untuk memecahkan masalah di sekitar kita?"])+
+'<h3>E. Prinsip Pembelajaran Mendalam</h3>'+ul(["Berkesadaran (mindful): murid sadar tujuan dan proses belajarnya.","Bermakna (meaningful): materi dikaitkan dengan pengalaman dan konteks lokal.","Menggembirakan (joyful): aktivitas melibatkan eksplorasi, diskusi, dan karya."])+
+'<h3>F. Langkah Pembelajaran</h3>'+
+'<b>Pendahuluan (±10 menit)</b>'+ul(["Salam, doa, dan presensi.","Apersepsi dan pertanyaan pemantik tentang "+T+".","Menyampaikan tujuan dan alur belajar."])+
+'<b>Memahami</b>'+ul(["Murid mengamati contoh atau fenomena terkait "+T+".","Murid membaca/menonton sumber belajar dan mencatat konsep kunci.","Diskusi kelas untuk menyamakan pemahaman."])+
+'<b>Mengaplikasi (sintaks '+esc($("md").value)+')</b>'+ul(["Guru menyajikan masalah atau tugas kontekstual tentang "+T+".","Murid bekerja berkelompok merancang dan menyelesaikan tugas.","Kelompok mempresentasikan hasil; kelompok lain memberi tanggapan."])+
+'<b>Merefleksi</b>'+ul(["Murid menilai proses dan hasil belajarnya melalui lembar refleksi.","Guru memberi umpan balik dan menguatkan konsep."])+
+'<b>Penutup (±10 menit)</b>'+ul(["Menyimpulkan pembelajaran bersama.","Tindak lanjut dan doa penutup."])+
+'<h3>G. Asesmen</h3>'+ul(["Diagnostik: pertanyaan singkat di awal untuk memetakan pengetahuan awal.","Formatif: observasi, tanya jawab, dan umpan balik selama kegiatan.","Sumatif: produk/unjuk kerja atau tes tertulis sesuai TP, dengan rubrik penilaian."])+
+'<h3>H. Pengayaan dan Remedial</h3>'+ul(["Pengayaan: tugas lanjutan yang lebih menantang bagi murid yang sudah mencapai TP.","Remedial: pendampingan dan latihan bertahap bagi murid yang belum mencapai TP."])+
+'<h3>I. Refleksi Guru</h3>'+ul(["Bagian mana yang berjalan baik dan perlu dipertahankan?","Bagian mana yang perlu diperbaiki pada pertemuan berikutnya?"])+
+'<br><table><tr><td width="50%" style="text-align:center">Mengetahui,<br>Kepala Satuan Pendidikan<br><br><br><br>(................................)</td><td style="text-align:center">Guru Mata Pelajaran<br><br><br><br><br>('+v("gr")+')</td></tr></table>';
+$("out").innerHTML=h;$("res").classList.remove("hid");$("res").scrollIntoView({behavior:"smooth"})};
+$("cp2").onclick=function(){copy($("out").innerText,$("cp2"))};
+})();
+</script>
+</body>
+</html>
