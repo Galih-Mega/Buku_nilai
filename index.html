@@ -2158,6 +2158,13 @@
 
                 container.appendChild(btn);
             });
+
+            // Tautan ke halaman Modul Ajar, TP & CP (halaman terpisah)
+            const lnk = document.createElement('a');
+            lnk.href = 'modul-ajar.html';
+            lnk.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 text-amber-300 hover:bg-slate-700 border border-amber-500/40 transition flex items-center gap-1.5 whitespace-nowrap ml-1.5';
+            lnk.innerHTML = '<span aria-hidden="true">📘</span><span>Modul Ajar &amp; TP</span>';
+            container.appendChild(lnk);
         }
 
         function renderHeaderMeta() {
