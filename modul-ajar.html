@@ -38,6 +38,12 @@ textarea{min-height:92px;resize:vertical}
 #out h2{text-align:center;font-size:18px;margin:0 0 10px}
 .tp li{margin-bottom:6px}.hid{display:none}
 @media print{body{background:#fff}.w>*:not(#res){display:none!important}#res .row,#res .note{display:none}#out{border:0;padding:0}}
+#out h2{text-transform:uppercase;letter-spacing:.02em}
+#out h4{font:700 14px "Times New Roman",serif;margin:10px 0 3px}
+#out p{margin:4px 0}#out ul,#out ol{margin:4px 0 8px;padding-left:22px}
+#out th{background:#eee}#out table{margin:8px 0 12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+@media print{@page{margin:18mm}#res{border:0;padding:0;background:#fff}#out h3{break-after:avoid}#out table,#out tr{break-inside:avoid}.acts{display:none!important}}
 </style>
 </head>
 <body>
@@ -99,8 +105,8 @@ textarea{min-height:92px;resize:vertical}
 </section>
 
 <section id="res" class="card hid">
-<div class="row" style="margin:0 0 12px"><button class="btn" id="cp2">Salin teks modul</button></div>
-<p class="note">Untuk menyimpan sebagai PDF, gunakan Export → PDF pada halaman artefak ini. Untuk Word, tempel hasil salinan ke dokumen Word.</p>
+<div class="acts"><button class="btn" id="pd">Cetak / Simpan PDF</button><button class="btn" id="dw">Unduh Word (.doc)</button><button class="btn s" id="cp2">Salin teks</button></div>
+<p class="note">Untuk PDF: klik “Cetak / Simpan PDF”, lalu pilih “Simpan sebagai PDF” pada pilihan printer. Hasil bisa diperiksa dulu sebelum dicetak.</p>
 <div id="out"></div>
 </section>
 </div>
@@ -173,18 +179,59 @@ var h='<h2>MODUL AJAR<br>'+v("mp")+' – '+T+'</h2>'+
 '<h3>I. Refleksi Guru</h3>'+ul(["Bagian mana yang berjalan baik dan perlu dipertahankan?","Bagian mana yang perlu diperbaiki pada pertemuan berikutnya?"])+
 '<br><table><tr><td width="50%" style="text-align:center">Mengetahui,<br>Kepala Satuan Pendidikan<br><br><br><br>(................................)</td><td style="text-align:center">Guru Mata Pelajaran<br><br><br><br><br>('+v("gr")+')</td></tr></table>';
 $("out").innerHTML=h;$("res").classList.remove("hid");$("res").scrollIntoView({behavior:"smooth"})};
+function inl(t){return t.replace(/&lt;br\s*\/?&gt;/gi,"<br>").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g,"$1<i>$2</i>")}
+function md(t){
+var L=esc(t).replace(/\r/g,"").split("\n"),h="",list=null,i=0,m;
+function cl(){if(list){h+="</"+list+">";list=null}}
+var TR=/^\s*\|.*\|\s*$/;
+while(i<L.length){var l=L[i];
+if(TR.test(l)){cl();var rows=[];while(i<L.length&&TR.test(L[i])){rows.push(L[i]);i++}
+rows=rows.filter(function(r){return !/^[\s|:\-]+$/.test(r)});
+h+="<table>"+rows.map(function(r,k){var c=r.trim().replace(/^\||\|$/g,"").split("|");var tg=k?"td":"th";return "<tr>"+c.map(function(x){return "<"+tg+">"+inl(x.trim())+"</"+tg+">"}).join("")+"</tr>"}).join("")+"</table>";continue}
+if(m=l.match(/^\s*(#{1,6})\s+(.*)/)){cl();var n=Math.min(Math.max(m[1].length,3),4);h+="<h"+n+">"+inl(m[2])+"</h"+n+">"}
+else if(/^\s*(-{3,}|\*{3,})\s*$/.test(l)){cl()}
+else if(m=l.match(/^\s*[*\-•]\s+(.*)/)){if(list!=="ul"){cl();h+="<ul>";list="ul"}h+="<li>"+inl(m[1])+"</li>"}
+else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=="ol"){cl();h+="<ol>";list="ol"}h+="<li>"+inl(m[1])+"</li>"}
+else if(!l.trim()){cl()}
+else{cl();h+="<p>"+inl(l.trim())+"</p>"}
+i++}
+cl();return h}
+function bersih(t){
+t=t.replace(/^[ \t]*#{1,2}[ \t].*$/gm,"");
+t=t.replace(/^#{1,4}[ \t]*(\d+\.[ \t]*)?IDENTITAS[^\n]*\n[\s\S]*?(?=^#{1,4}[ \t]|\n[ \t]*-{3,}[ \t]*\n)/mi,"");
+return t}
+function V(i){return esc($(i).value.trim())||"-"}
+function ident(){
+return '<h2>MODUL AJAR<br>'+V("mp")+' – '+V("tpk")+'</h2><table>'+
+'<tr><th width="30%">Satuan pendidikan</th><td>'+V("sk")+'</td></tr>'+
+'<tr><th>Nama penyusun</th><td>'+V("gr")+'</td></tr>'+
+'<tr><th>Mata pelajaran</th><td>'+V("mp")+'</td></tr>'+
+'<tr><th>Topik</th><td>'+V("tpk")+'</td></tr>'+
+'<tr><th>Jenjang / kelas / fase</th><td>'+esc($("jj").value)+' / '+esc($("kl").value)+' / '+esc($("fs").value)+'</td></tr>'+
+'<tr><th>Semester</th><td>'+esc($("sm").value)+'</td></tr>'+
+'<tr><th>Alokasi waktu</th><td>'+V("du")+'</td></tr>'+
+'<tr><th>Model pembelajaran</th><td>'+esc($("md").value)+'</td></tr></table>'}
+function sig(){
+return '<br><table><tr><td width="50%" style="text-align:center">Mengetahui,<br>Kepala Satuan Pendidikan<br><br><br><br>(................................)</td><td style="text-align:center">Guru Mata Pelajaran<br><br><br><br><br>('+V("gr")+')</td></tr></table>'}
 $("ai").onclick=function(){
 var st=$("aist"),b=$("ai");st.classList.remove("hid");
 if(!APPS_SCRIPT_URL){st.textContent="Alamat Apps Script belum diisi pada file modul-ajar.html.";return}
 var dm=[].filter.call(document.querySelectorAll("#dim input"),function(c){return c.checked}).map(function(c){return c.value}).join(", ");
-var d={jenjang:$("jj").value,kelas:$("kl").value,fase:$("fs").value,mapel:$("mp").value.trim(),topik:$("tpk").value.trim(),durasi:$("du").value,model:$("md").value,dimensi:dm,tp:$("mtp").value};
+var d={jenjang:$("jj").value,kelas:$("kl").value,fase:$("fs").value,semester:$("sm").value,sekolah:$("sk").value.trim(),guru:$("gr").value.trim(),mapel:$("mp").value.trim(),topik:$("tpk").value.trim(),durasi:$("du").value,model:$("md").value,dimensi:dm,tp:$("mtp").value};
 if(!d.mapel||!d.topik){st.textContent="Isi mata pelajaran dan topik terlebih dahulu.";return}
 b.disabled=true;st.textContent="Gemini sedang menyusun modul, tunggu sekitar 10–30 detik…";
 fetch(APPS_SCRIPT_URL,{method:"POST",body:JSON.stringify(d)}).then(function(r){return r.json()}).then(function(j){
 if(j.error)throw new Error(j.error);
-$("out").innerHTML='<h2>MODUL AJAR<br>'+esc(d.mapel)+' – '+esc(d.topik)+'</h2><div style="white-space:pre-wrap">'+esc(j.teks)+'</div>';
+$("out").innerHTML=ident()+md(bersih(j.teks))+sig();
 $("res").classList.remove("hid");st.textContent="Selesai. Periksa isinya sebelum dipakai.";$("res").scrollIntoView({behavior:"smooth"})
 }).catch(function(e){st.textContent="Gagal: "+e.message}).then(function(){b.disabled=false})};
+$("pd").onclick=function(){window.print()};
+$("dw").onclick=function(){
+var css='body{font-family:"Times New Roman",serif;font-size:12pt}h2{text-align:center;font-size:15pt}h3{font-size:12.5pt;border-bottom:1px solid #777;margin:14pt 0 4pt}h4{font-size:12pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:4pt 6pt;vertical-align:top;text-align:left}th{background:#eee}';
+var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Modul Ajar</title><style>'+css+'</style></head><body>'+$("out").innerHTML+'</body></html>';
+var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff",html],{type:"application/msword"}));
+a.download=(($("mp").value||"modul")+"-"+($("tpk").value||"ajar")).replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-")+".doc";
+document.body.appendChild(a);a.click();a.remove()};
 $("cp2").onclick=function(){copy($("out").innerText,$("cp2"))};
 })();
 </script>
