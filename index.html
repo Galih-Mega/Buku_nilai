@@ -3573,7 +3573,13 @@ ${sec('agama', 'A')}${sec('jati', 'B')}${sec('lit', 'C')}
 <table class="mini"><tr><th colspan="3" style="text-align:left">Pertumbuhan Anak</th></tr><tr><td>Berat Badan</td><td>${tkE(x.bb || '-')}</td><td>kg</td></tr><tr><td>Tinggi Badan</td><td>${tkE(x.tb || '-')}</td><td>cm</td></tr><tr><td>Lingkar Kepala</td><td>${tkE(x.lk || '-')}</td><td>cm</td></tr></table></div></div>
 <div class="ttd"><div class="tt1"><div>Mengetahui:</div><div>Orang Tua,</div><div class="sp"></div><div>( ................................ )</div></div><div class="tt1"><div>${tkE(tgl)}</div><div>Guru Kelas ${tkE(appState.activeRombel)}</div><div class="sp"></div><div><b><u>${tkE(m.teacherName)}</u></b></div></div></div>
 <div class="ttd c"><div class="tt1"><div>Kepala Sekolah,</div><div class="sp"></div><div><b><u>${tkE(m.principalName)}</u></b></div></div></div>
-<div class="leg">Keterangan predikat: A = Sangat Berkembang (skor 4) • B = Berkembang Sesuai Harapan (3) • C = Mulai Berkembang (2) • D = Belum Berkembang (1)</div></div>`;
+<div class="leg" style="line-height: 1.5; font-family: Calibri, sans-serif;">
+  Keterangan predikat:<br>
+  <strong>A</strong> = Sangat Berkembang (skor 4)<br>
+  <strong>B</strong> = Berkembang Sesuai Harapan (3)<br>
+  <strong>C</strong> = Mulai Berkembang (2)<br>
+  <strong>D</strong> = Belum Berkembang (1)
+</div>
 }
 function tkCover(id) {
     const s = tkStu(id), m = appState.meta;
