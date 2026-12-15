@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Buku Nilai Digital SD — Kurikulum Merdeka</title>
+    <title>Buku Nilai Digital SD &amp; TK — Kurikulum Merdeka</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23064e3b%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2334d399%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M32%2018v28%22/%3E%3Cpath%20d%3D%22M32%2018c-4-3-10-4-17-4v28c7%200%2013%201%2017%204%204-3%2010-4%2017-4V14c-7%200-13%201-17%204z%22/%3E%3C/g%3E%3C/svg%3E">
 
     <meta name="claude:search" content="Buku nilai dan leger digital untuk guru SD Kurikulum Merdeka. Pilih kelas 1 sampai 6 (fase A, B, C otomatis), atur kop sekolah, wali kelas, jumlah rombel, mata pelajaran, input nilai TP dan SAS, cetak leger, ekspor Excel. Mirip aplikasi e-rapor atau leger sekolah.">
@@ -186,6 +186,36 @@
                 margin: 0.8cm;
             }
         }
+        /* ===== Modul Rapor TK ===== */
+        .tki{border:1px solid #cbd5e1;border-radius:.5rem;padding:.3rem .5rem;font-size:.8rem;background:#fff}
+        .tki:focus{outline:2px solid #34d399;border-color:#34d399}
+        .tkb{border:1px solid #cbd5e1;background:#f8fafc;border-radius:.6rem;padding:.4rem .8rem;font-size:.8rem;font-weight:600;color:#334155}
+        .tkb:hover{background:#f1f5f9}.tkb-p{background:#059669;color:#fff;border-color:#059669}.tkb-p:hover{background:#047857}
+        .tkt{border-collapse:collapse;font-size:.8rem}.tkt th{background:#f1f5f9;padding:.4rem .5rem;border:1px solid #e2e8f0;white-space:nowrap}.tkt td{border:1px solid #e2e8f0;padding:.2rem .3rem}.tkc{text-align:center;color:#94a3b8}
+        #tk-print{display:none}
+        .tkp .tk-page{font:10pt/1.35 Arial,Helvetica,sans-serif;color:#000;background:#fff}
+        .tk-prev{border:1px solid #cbd5e1;padding:12mm;max-width:210mm;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.1)}
+        .tkp .kop{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center;border-bottom:2px solid #000;padding-bottom:4px}.tkp .kop img{height:16mm}
+        .tkp .k1{font-weight:700;font-size:10pt}.tkp .k2{font-weight:800;font-size:13pt}.tkp .k3{font-size:8.5pt}
+        .tkp .jd{text-align:center;font-weight:700;margin:8px 0 6px;text-decoration:underline}
+        .tkp .idt{width:100%;border-collapse:collapse;margin-bottom:6px}.tkp .idt td{border:0!important;padding:1px 3px!important;font-size:9.5pt!important}
+        .tkp .sec{margin-top:6px;break-inside:avoid;page-break-inside:avoid}
+        .tkp .sh{display:flex;justify-content:space-between;font-weight:700;background:#e5e7eb;padding:2px 6px;border:1px solid #000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        .tkp .tx{text-align:justify;padding:2px 6px}.tkp .lb{font-weight:700;padding:2px 6px 0}
+        .tkp .box{border:1px solid #000;min-height:14mm;padding:3px 6px;white-space:pre-wrap}
+        .tkp .two{display:flex;gap:10mm}.tkp .mini{border-collapse:collapse;width:50%}.tkp .mini td,.tkp .mini th{border:1px solid #000!important;padding:1px 5px!important;font-size:9pt!important}
+        .tkp .ttd{display:flex;justify-content:space-between;margin-top:8px;break-inside:avoid;page-break-inside:avoid}.tkp .ttd.c{justify-content:center}.tkp .tt1{text-align:center;min-width:60mm}.tkp .sp{height:16mm}
+        .tkp .leg{font-size:7.5pt;margin-top:8px;color:#444}
+        .tkp .cover{text-align:center;padding-top:15mm}.tkp .cv1{font-weight:800;font-size:18pt}.tkp .cv2{font-weight:800;font-size:16pt;margin:10mm 0}.tkp .cvl{height:60mm;margin:8mm auto;display:block}
+        .tkp .cv3{margin-top:8mm}.tkp .cvn{font-weight:800;font-size:14pt}.tkp .cvs{margin-top:25mm;font-weight:700;font-size:13pt}
+        .tkp .bio td{font-size:10.5pt!important;padding:4px 3px!important}
+        @page tkpg{size:A4 portrait;margin:12mm}
+        @media print{
+            body.tk-printing>*:not(#tk-print){display:none!important}
+            body.tk-printing #tk-print{display:block!important}
+            #tk-print .tk-page{page:tkpg;page-break-after:always}
+            #tk-print .tk-page:last-child{page-break-after:auto}
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
@@ -366,6 +396,7 @@
     </header>
 
     <!-- Main Workspace -->
+    <div id="tk-app" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4 no-print"></div>
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         
         <!-- Toolbar Kontekstual & Ringkasan Statistik -->
@@ -868,8 +899,9 @@
             { id: 'bjawa', base: 'Bahasa Jawa (Tantri)', fullName: 'Muatan Lokal: Bahasa Jawa (Tantri Basa)', legerCode: 'B.JAWA' }
         ];
         const clone = o => JSON.parse(JSON.stringify(o));
-        const phaseOf = g => Number(g) <= 2 ? 'A' : Number(g) <= 4 ? 'B' : 'C';
-        const classLabel = () => `Kelas ${appState.activeGrade}.${appState.activeRombel} / Fase ${phaseOf(appState.activeGrade)}`;
+        const isTK = g => /^TK/.test(String(g));
+        const phaseOf = g => isTK(g) ? 'PAUD' : Number(g) <= 2 ? 'A' : Number(g) <= 4 ? 'B' : 'C';
+        const classLabel = () => isTK(appState.activeGrade) ? `TK ${String(appState.activeGrade).slice(2)} • Rombel ${appState.activeRombel}` : `Kelas ${appState.activeGrade}.${appState.activeRombel} / Fase ${phaseOf(appState.activeGrade)}`;
         const classKey = () => appState.activeGrade + '_' + appState.activeRombel;
         function defaultSubjects(g) {
             const skip = Number(g) < 3 ? ['ipas', 'binggris'] : [];
@@ -1075,10 +1107,11 @@
          */
         let appState = {
             activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
-            rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
+            rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'], 'TKA': ['A'], 'TKB': ['A'] },
             meta: { ...DEFAULT_META }, classes: {},
             students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
         };
+        let TKCUR = null; // data rapor TK untuk kelas aktif
         let tempModalTps = [];
         let confirmCallback = null;
         let tempPool = [];
@@ -1390,7 +1423,7 @@
         function startBlank() {
             appState = {
                 activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
-                rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
+                rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'], 'TKA': ['A'], 'TKB': ['A'] },
                 meta: blankMeta(), classes: {}, students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
             };
             loadClassData();
@@ -1693,12 +1726,12 @@
         function stashClass() {
             appState.classes[classKey()] = {
                 students: appState.students, tps: appState.tps, scores: appState.scores, legerExtras: appState.legerExtras,
-                subjects: appState.subjects, schedule: appState.schedule, journal: appState.journal,
+                subjects: appState.subjects, schedule: appState.schedule, journal: appState.journal, tk: TKCUR,
                 teacherName: appState.meta.teacherName, teacherNip: appState.meta.teacherNip
             };
         }
         function loadClassData(demo = false) {
-            const c = appState.classes[classKey()];
+            const c = appState.classes[classKey()]; TKCUR = (c && c.tk) || null;
             const g = Number(appState.activeGrade);
             if (c) {
                 appState.subjects = c.subjects || defaultSubjects(g);
@@ -1768,7 +1801,7 @@
         function resetToDefaultData(notify = true) {
             appState = {
                 activeSemester: '1', activeSubject: 'rekap', kktp: 70, activeGrade: '5', activeRombel: 'A',
-                rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'] },
+                rombels: { '1': ['A'], '2': ['A'], '3': ['A'], '4': ['A'], '5': ['A'], '6': ['A'], 'TKA': ['A'], 'TKB': ['A'] },
                 meta: { ...DEFAULT_META }, classes: {},
                 students: [], tps: {}, scores: {}, legerExtras: { '1': {}, '2': {} }, subjects: [], schedule: [], journal: {}
             };
@@ -1786,16 +1819,17 @@
             document.getElementById('kop-logo-wrap').innerHTML = m.logo ? `<img src="${m.logo}" alt="Logo sekolah" class="max-h-16 max-w-16 object-contain">` : '';
         }
         function renderClassControls() {
+            if (!appState.rombels[appState.activeGrade]) appState.rombels[appState.activeGrade] = ['A'];
             const g = appState.activeGrade;
-            document.getElementById('grade-select').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">Kelas ${n} • Fase ${phaseOf(n)}</option>`).join('');
+            document.getElementById('grade-select').innerHTML = [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">Kelas ${n} • Fase ${phaseOf(n)}</option>`).join('') + ['A', 'B'].map(k => `<option value="TK${k}">TK ${k} • PAUD</option>`).join('');
             document.getElementById('grade-select').value = g;
             const rs = document.getElementById('rombel-select');
             rs.innerHTML = appState.rombels[g].map(r => `<option value="${escapeHtml(r)}">Rombel ${escapeHtml(r)}</option>`).join('');
             rs.value = appState.activeRombel;
             document.getElementById('phase-badge').textContent = `Kurikulum Merdeka • Fase ${phaseOf(g)}`;
-            document.getElementById('app-title').textContent = `Buku Nilai & Leger Digital Kelas ${g} SD`;
+            document.getElementById('app-title').textContent = (isTK(g) ? `Buku Nilai & Rapor Digital TK ${String(g).slice(2)} (PAUD)` : `Buku Nilai & Leger Digital Kelas ${g} SD`);
             document.getElementById('doc-class-text').textContent = classLabel();
-            document.getElementById('sig-role').textContent = `Wali Kelas ${g}.${appState.activeRombel}`;
+            document.getElementById('sig-role').textContent = (isTK(g) ? `Guru Kelas ${appState.activeRombel}` : `Wali Kelas ${g}.${appState.activeRombel}`);
             document.title = `Buku Nilai ${classLabel()} — Kurikulum Merdeka`;
             updateMobileBar();
         }
@@ -2054,6 +2088,11 @@
          */
         function renderAll() {
             document.getElementById('semester-select').value = appState.activeSemester;
+            const _tk = isTK(appState.activeGrade);
+            $id('tk-app').classList.toggle('hidden', !_tk); document.querySelector('main').classList.toggle('hidden', _tk);
+            ['excel-dropdown-wrapper', 'print-dropdown-wrapper', 'btn-reset', 'subject-tabs'].forEach(i => { const e = $id(i); if (e) e.style.display = _tk ? 'none' : ''; });
+            { const k = $id('kktp-input'); if (k) k.parentElement.style.display = _tk ? 'none' : ''; }
+            if (_tk) { renderTK(); return; }
             document.getElementById('kktp-input').value = appState.kktp;
             document.getElementById('legend-kktp').textContent = appState.kktp;
 
@@ -3378,6 +3417,170 @@
             document.getElementById('rombel-select').addEventListener('change', e => switchClass(appState.activeGrade, e.target.value));
             document.getElementById('btn-open-tp-modal').addEventListener('click', openTpModal);
         });
+    
+const TKCPD = {"U":[["Mempraktikkan nilai dan kewajiban ajaran agamanya, praktik sholat","Mengenal Tuhan melalui ciptaan-Nya, kegiatan ibadah,tempat-tempat ibadah dan kitab sucI","Memperingati hari besar agama Islam","Mensyukuri, menyayangi dan melestarikan ciptaan Allah Subhanahu wata'ala","Mengenal keberagaman agama dan sikap menghargai kepercayaan orang lain","Menghargai diri sendiri, orang lain dan lingkungan sekitar sebagai rasa syukur kepada Tuhan","Menghargai toleransi sesama agama","Menunjukkan perilaku baik sesuai ajaran agama","Mampu mengucap dua kalimat syahadat dengan jelas","Mengenal asmaul husna","Memiliki sikap sabar, ikhlas, dan tawakal untuk kedamaian hati","Mengenal huruf hijaiyah","Mampu memberikan contoh tauladan yang baik","Memiliki kepedulian yang tinggi terhadap satu sama lain","Menanamkan pada anak nilai sosial agar anak gemar bersedekah","Memiliki sikap lemah lembut","Mengenalkan anak sikap jangan suka berdusta","Menunjukkan ketakwaan dengan belajar mengaji dan menghafal surah pendek"],["Mempraktikkan nilai dan kewajiban ajaran agamanya","Mengenal Tuhan melalui ciptaan-Nya, kegiatan ibadah,tempat-tempat ibadah dan kitab sucI","Memperingati hari besar agama","Mensyukuri, menyayangi dan melestarikan ciptaan Tuhan","Mengenal keberagaman agama dan sikap menghargai kepercayaan orang lain","Menghargai diri sendiri, orang lain dan lingkungan sekitar sebagai rasa syukur kepada Tuhan","Menghargai toleransi sesama agama","Menunjukkan perilaku baik sesuai ajaran agama","Mampu mengucap dua kalimat syahadat dengan jelas","Mengenal asmaul husna","Memiliki sikap sabar, ikhlas, dan tawakal untuk kedamaian hati","Mengenal huruf hijaiyah","Mampu memberikan contoh tauladan yang baik","Memiliki kepedulian yang tinggi terhadap satu sama lain","Menanamkan pada anak nilai sosial agar anak gemar bersedekah","Memiliki sikap lemah lembut","Mengenalkan anak sikap jangan suka berdusta","Menunjukkan ketakwaan dengan belajar mengaji dan menghafal surah pendek","Menunjukkan sikap tolong menolong","Mengenalkan anak dari segi moral dan budi pekerti (akhlak)"],["Memiliki sikap positif dan berpartisipasi aktif dalam menjaga kebersihan, kesehatan dan keselamatan diri","Menunjukkan perasaan bangga terhadap identitas keluarganya","Bangga dengan latar belakang budaya dan jati dirinya sebagai anak indonesia","Mengenal budaya daerah (rumah adat, pakaian daerah, tari daerah, alat musik tradisional, bahasa dan permainan daerah)","Menunjukkan perilaku gotong royong","Memperingati hari besar Nasional","Memiliki sikap keinginan untuk mencoba atau terlibat dalam berbagai aktivitas di lingkungan sekitar","Mengenal kebiasaan yang baik dan buruk bagi kesehatan","Memiliki sikap menjaga dan merawat kebersihan lingkungan sekitar","Memiliki sikap empati","Mengekspresikan emosi yang dirasakannya","Memiliki semangat juang dalam belajar dan berkegiatan","Memiliki sikap menjaga kebersihan diri","Mengetahui situasi yang membahayakan diri sendiri","Memiliki sikap berbagi dengan teman atau orang lain","Mengenal kemampuan yang dikuasi","Mampu memahami konteks sosial","Memiliki sikap jujur dan sopan kepada keluarga, sekolah, masyarakat, negara, dan dunia","Mampu menyebutkan dan mendeskripsikan ciri-ciri fisik yang dimilikinya","Memiliki rasa peka atau peduli pada lingkungan sekitar"],["Mampu berkomunikasi dengan baik","Menumbuhkan budaya literasi","Melakukan observasi, eksplorasi, dan eksperimen","Memiliki sikap peduli dan tanggung jawab dalam pemeliharaan alam, lingkungan fisik dan sosial","Menemukan solusi kreatif dalam pemecahan masalah","Mampu bekerja sama dengan teman saat beraktivitas bersama orang lain","Mengekspresikan imajinasinya menjadi karya menggunakan material alam di sekitarnya","Mengenal teknologi pemanfaatan lahan sempit","Mampu memberikan ide atau gagasan dalam konteks yang baru","Mengenal berbagai aktivitas seni","Melakukan aktivitas yang mengembangkan kreatifitas dan imajinasi melalui sebuah karya","Memiliki sikap menghargai satu sama lain dalam menilai suatu objek","Menunjukkan apresiasi dalam memberikan penilaian","Memiliki sikap adil dan bijaksana dalam memecahkan masalah","Melakukan praktik pengukuran sederhana di lingkungan","Mengenal konsep dan simbol bilangan","Mengenal arah dan posisi benda yang ada di sekitarnya","Mampu memilah informasi dari hasil analisa dan menggunakannya untuk menghasilkan karya secara mandiri maupun berkelompok","Berpartisipasi aktif mengeksplorasi dan menganalisa informasi yang ada di lingkungan sekitarnya","Berpartisipasi aktif dalam melakukan eksperimen menggunakan alat dan bahan yang ada di lingkungan"]],"A":{"agama":[0,1],"jati":[2,2],"lit":[3,3]},"B":{"agama":[1,1],"jati":[2,2],"lit":[3,3]}};
+/* ============ MODUL RAPOR TK (TK A / TK B) — nilai 1-4 → A-D ============ */
+const TKM = { agama: 'Agama dan Budi Pekerti', jati: 'Jati Diri', lit: 'Dasar Literasi, Matematika, Sains, Teknologi, Rekayasa dan Seni' };
+const TKL = { 4: 'A', 3: 'B', 2: 'C', 1: 'D' };
+const TKN = { A: 'Sangat Berkembang', B: 'Berkembang Sesuai Harapan', C: 'Mulai Berkembang', D: 'Belum Berkembang' };
+const TKV = { A: 'sangat baik', B: 'baik', C: 'cukup baik' };
+const TKC = { A: 'bg-emerald-100 text-emerald-800', B: 'bg-sky-100 text-sky-800', C: 'bg-amber-100 text-amber-800', D: 'bg-rose-100 text-rose-800' };
+const TKT = [['siswa', '👧 Data Siswa'], ['cp', '📋 Materi / CP'], ['nilai', '✏️ Input Nilai'], ['rekap', '📊 Rekap'], ['catat', '📝 Catatan & Kehadiran'], ['cetak', '🖨️ Cetak Rapor']];
+let TKTAB = 'siswa', TKMU = 'agama', TKSEL = '';
+const tkE = escapeHtml, tkKel = () => appState.activeGrade === 'TKB' ? 'B' : 'A', tkSem = () => appState.activeSemester, tkSave = () => saveState(false);
+function tkD() { if (!TKCUR) TKCUR = { cp: {}, sc: { '1': {}, '2': {} }, bio: {}, ex: { '1': {}, '2': {} }, tgl: '' }; return TKCUR; }
+function tkCP(m) { const d = tkD(), s = tkSem(); d.cp[m] = d.cp[m] || {}; if (!d.cp[m][s]) d.cp[m][s] = [...TKCPD.U[TKCPD[tkKel()][m][+s - 1]]]; return d.cp[m][s]; }
+function tkSc(id, m) { const d = tkD(), s = tkSem(); d.sc[s] = d.sc[s] || {}; const o = d.sc[s][id] = d.sc[s][id] || {}; return o[m] = o[m] || []; }
+const tkBio = id => { const d = tkD(); return d.bio[id] = d.bio[id] || {}; };
+const tkEx = id => { const d = tkD(), s = tkSem(); d.ex[s] = d.ex[s] || {}; return d.ex[s][id] = d.ex[s][id] || {}; };
+const tkStu = id => appState.students.find(x => x.id === id) || {};
+const tkPan = id => tkBio(id).pan || (tkStu(id).name || '').split(' ')[0];
+function tkRes(id, m) {
+    const cps = tkCP(m), sc = tkSc(id, m), r = { sudah: [], mulai: [], belum: [], n: 0, sum: 0 };
+    cps.forEach((t, i) => { const v = +sc[i]; if (!v) return; r.n++; r.sum += v; (v >= 3 ? r.sudah : v === 2 ? r.mulai : r.belum).push(t); });
+    r.avg = r.n ? r.sum / r.n : 0; r.huruf = r.n ? TKL[Math.min(4, Math.max(1, Math.round(r.avg)))] : ''; return r;
+}
+const tkBadge = h => h ? `<span class="px-2 py-0.5 rounded-md text-xs font-bold ${TKC[h]}">${h}</span>` : '<span class="text-slate-300">-</span>';
+function renderTK() {
+    syncIdentityInputs();
+    const k = $id('kktp-input'); if (k) k.parentElement.style.display = 'none';
+    const st = appState.students; if (!TKSEL || !st.some(s => s.id === TKSEL)) TKSEL = st[0] ? st[0].id : '';
+    const tabs = TKT.map(([t, l]) => `<button onclick="tkTab('${t}')" class="px-3 py-2 rounded-lg text-sm font-semibold ${TKTAB === t ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${l}</button>`).join('');
+    const v = { siswa: tkVSiswa, cp: tkVCP, nilai: tkVNilai, rekap: tkVRekap, catat: tkVCatat, cetak: tkVCetak }[TKTAB]();
+    $id('tk-app').innerHTML = `<div class="flex flex-wrap items-center gap-2"><div class="flex flex-wrap gap-2 flex-1">${tabs}</div><span class="text-xs text-slate-500">TK ${tkKel()} • Semester ${tkSem()} • ${st.length} siswa</span></div><div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 overflow-x-auto">${v}</div>`;
+}
+function tkTab(t) { TKTAB = t; renderTK(); }
+const tkPills = () => `<div class="flex flex-wrap gap-2 mb-3">${Object.keys(TKM).map(k => `<button onclick="TKMU='${k}';renderTK()" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${TKMU === k ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}">${TKM[k]}</button>`).join('')}</div>`;
+const tkEmpty = '<p class="text-sm text-slate-500">Belum ada siswa. Tambahkan di tab <b>Data Siswa</b>.</p>';
+/* ---- Data siswa ---- */
+function tkVSiswa() {
+    const st = appState.students, I = (id, f, w, ph) => `<input value="${tkE(tkBio(id)[f] || '')}" onchange="tkB('${id}','${f}',this.value)" class="tki ${w}" placeholder="${ph || ''}">`;
+    const rows = st.map((s, i) => `<tr><td class="tkc">${i + 1}</td><td><input value="${tkE(s.name)}" onchange="tkS('${s.id}','name',this.value)" class="tki w-52"></td><td>${I(s.id, 'pan', 'w-24')}</td>
+<td><select onchange="tkB('${s.id}','jk',this.value)" class="tki w-14"><option></option><option ${tkBio(s.id).jk === 'L' ? 'selected' : ''}>L</option><option ${tkBio(s.id).jk === 'P' ? 'selected' : ''}>P</option></select></td>
+<td><input value="${tkE(s.nisn || '')}" onchange="tkS('${s.id}','nisn',this.value)" class="tki w-28"></td><td><input value="${tkE(s.nis || '')}" onchange="tkS('${s.id}','nis',this.value)" class="tki w-20"></td>
+<td>${I(s.id, 'tl', 'w-28')}</td><td>${I(s.id, 'ttl', 'w-36', '15 Mei 2021')}</td><td>${I(s.id, 'agama', 'w-24')}</td><td>${I(s.id, 'alamat', 'w-64')}</td><td>${I(s.id, 'ayah', 'w-40')}</td><td>${I(s.id, 'ibu', 'w-40')}</td><td>${I(s.id, 'pkA', 'w-28')}</td><td>${I(s.id, 'pkI', 'w-28')}</td>
+<td><button onclick="tkDel('${s.id}')" class="text-rose-500 px-2" title="Hapus">✕</button></td></tr>`).join('');
+    return `<div class="grid md:grid-cols-2 gap-3 mb-4"><div><label class="text-xs font-semibold text-slate-600">Tambah siswa (satu baris satu siswa: Nama | Panggilan | L/P | NISN — boleh tempel dari Excel)</label><textarea id="tk-bulk" rows="3" class="tki w-full" placeholder="Abil Royyan Elfarizil | Abil | L | 3219846419"></textarea><button onclick="tkAdd()" class="tkb mt-1">+ Tambahkan</button></div>
+<div><label class="text-xs font-semibold text-slate-600">Impor dari file Excel rapor lama (sheet “2b” data siswa + kehadiran)</label><input type="file" accept=".xlsx,.xls" onchange="tkImport(this)" class="block text-xs mt-1"></div></div>
+${st.length ? `<table class="tkt"><thead><tr><th>No</th><th>Nama Lengkap</th><th>Panggilan</th><th>L/P</th><th>NISN</th><th>NIS</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Agama</th><th>Alamat</th><th>Nama Ayah</th><th>Nama Ibu</th><th>Pekerjaan Ayah</th><th>Pekerjaan Ibu</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : tkEmpty}`;
+}
+function tkB(id, f, v) { tkBio(id)[f] = v.trim(); tkSave(); }
+function tkS(id, f, v) { tkStu(id)[f] = v.trim(); tkSave(); }
+function tkAdd() {
+    const L = $id('tk-bulk').value.split('\n').map(x => x.trim()).filter(Boolean); if (!L.length) return;
+    L.forEach(l => { const p = l.split(/\t|\||;/).map(x => x.trim()); const id = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6); appState.students.push({ id, nisn: p[3] || '', nis: '', name: p[0] }); const b = tkBio(id); if (p[1]) b.pan = p[1]; if (/^[LP]$/i.test(p[2] || '')) b.jk = p[2].toUpperCase(); });
+    tkSave(); renderTK(); showToast(L.length + ' siswa ditambahkan.', 'success');
+}
+function tkDel(id) {
+    openConfirmModal('Hapus siswa?', `Data ${tkStu(id).name} beserta nilainya akan dihapus.`, () => {
+        const d = tkD(); appState.students = appState.students.filter(s => s.id !== id); delete d.bio[id]; ['1', '2'].forEach(s => { delete (d.sc[s] || {})[id]; delete (d.ex[s] || {})[id]; }); tkSave(); renderTK();
+    });
+}
+function tkImport(inp) {
+    const f = inp.files[0]; if (!f) return; const r = new FileReader();
+    r.onload = e => {
+        try {
+            const wb = XLSX.read(e.target.result, { type: 'array' }), ws = wb.Sheets['2b']; if (!ws) { showToast('Sheet "2b" tidak ditemukan.', 'error'); return; }
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }); let n = 0;
+            rows.slice(7).forEach(c => {
+                const nm = String(c[7] || '').trim(); if (!nm) return; const id = 'stu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                appState.students.push({ id, nisn: String(c[6] || ''), nis: String(c[5] || ''), name: nm });
+                Object.assign(tkBio(id), { pan: String(c[8] || ''), jk: String(c[9] || ''), tl: String(c[10] || ''), ttl: String(c[11] || ''), agama: String(c[12] || ''), alamat: [c[13], c[14]].filter(Boolean).join(' ').trim(), ayah: String(c[15] || ''), ibu: String(c[16] || ''), pkA: String(c[17] || ''), pkI: String(c[18] || '') });
+                Object.assign(tkEx(id), { s: String(c[28] || ''), i: String(c[29] || ''), a: String(c[30] || '') }); n++;
+            });
+            tkSave(); renderTK(); showToast(n + ' siswa diimpor.', 'success');
+        } catch (err) { console.error(err); showToast('Gagal membaca file Excel.', 'error'); }
+    };
+    r.readAsArrayBuffer(f); inp.value = '';
+}
+/* ---- Materi / CP ---- */
+function tkVCP() {
+    const l = tkCP(TKMU);
+    return `${tkPills()}<p class="text-xs text-slate-500 mb-2">Kelompok ${tkKel()} • Semester ${tkSem()}. Kalimat CP ini dipakai sebagai kolom penilaian dan muncul di narasi rapor.</p>
+${l.map((t, i) => `<div class="flex gap-2 mb-1.5"><span class="w-7 text-xs text-slate-400 pt-2">${i + 1}</span><textarea rows="2" onchange="tkCPe(${i},this.value)" class="tki flex-1">${tkE(t)}</textarea><button onclick="tkCPdel(${i})" class="text-rose-500 px-2">✕</button></div>`).join('')}
+<div class="flex gap-2 mt-2"><button onclick="tkCPadd()" class="tkb">+ Tambah CP</button><button onclick="tkCPreset()" class="tkb">Kembalikan CP bawaan</button></div>`;
+}
+function tkCPe(i, v) { tkCP(TKMU)[i] = v.trim(); tkSave(); }
+function tkCPadd() { tkCP(TKMU).push('CP baru'); tkSave(); renderTK(); }
+function tkCPdel(i) { const d = tkD(), s = tkSem(); tkCP(TKMU).splice(i, 1); Object.values(d.sc[s] || {}).forEach(o => { if (o[TKMU]) o[TKMU].splice(i, 1); }); tkSave(); renderTK(); }
+function tkCPreset() { openConfirmModal('Kembalikan CP bawaan?', 'CP semester ini kembali ke bawaan dari file Excel. Nilai yang sudah diisi tidak diubah.', () => { delete tkD().cp[TKMU][tkSem()]; tkSave(); renderTK(); }); }
+/* ---- Input nilai ---- */
+function tkVNilai() {
+    const cps = tkCP(TKMU), st = appState.students; if (!st.length) return tkEmpty;
+    const head = cps.map((t, i) => `<th title="${tkE(t)}">${i + 1}</th>`).join('');
+    const rows = st.map((s, i) => { const sc = tkSc(s.id, TKMU); return `<tr><td class="tkc">${i + 1}</td><td class="whitespace-nowrap">${tkE(s.name)}</td>${cps.map((t, j) => `<td><select onchange="tkN('${s.id}',${j},this.value)" class="tki w-11 text-center">${['', 1, 2, 3, 4].map(v => `<option ${String(sc[j] || '') === String(v) ? 'selected' : ''}>${v}</option>`).join('')}</select></td>`).join('')}<td id="tkp-${s.id}" class="whitespace-nowrap">${tkPred(s.id)}</td></tr>`; }).join('');
+    return `${tkPills()}<div class="flex flex-wrap items-center gap-2 mb-2 text-xs text-slate-600"><span><b>Skala:</b> 4 = A (Sangat Berkembang) • 3 = B (Berkembang Sesuai Harapan) • 2 = C (Mulai Berkembang) • 1 = D (Belum Berkembang)</span>
+<span class="ml-auto">Isi kolom kosong dengan <select id="tk-fill" class="tki w-12"><option>4</option><option selected>3</option><option>2</option><option>1</option></select><button onclick="tkFill()" class="tkb ml-1">Terapkan</button></span></div>
+<table class="tkt"><thead><tr><th>No</th><th>Nama</th>${head}<th>Rata-rata / Predikat</th></tr></thead><tbody>${rows}</tbody></table>
+<details class="mt-3 text-xs text-slate-600"><summary class="cursor-pointer font-semibold">Daftar CP (arahkan kursor ke nomor kolom untuk melihat teks)</summary><ol class="list-decimal pl-5 mt-1 space-y-0.5">${cps.map(t => `<li>${tkE(t)}</li>`).join('')}</ol></details>`;
+}
+function tkPred(id) { const r = tkRes(id, TKMU); return r.n ? `${r.avg.toFixed(2)} ${tkBadge(r.huruf)}` : '-'; }
+function tkN(id, j, v) { tkSc(id, TKMU)[j] = v; const e = $id('tkp-' + id); if (e) e.innerHTML = tkPred(id); tkSave(); }
+function tkFill() { const v = $id('tk-fill').value, n = tkCP(TKMU).length; appState.students.forEach(s => { const a = tkSc(s.id, TKMU); for (let j = 0; j < n; j++) if (!a[j]) a[j] = v; }); tkSave(); renderTK(); }
+/* ---- Rekap ---- */
+function tkVRekap() {
+    const st = appState.students; if (!st.length) return tkEmpty;
+    const ks = Object.keys(TKM), rows = st.map((s, i) => `<tr><td class="tkc">${i + 1}</td><td class="whitespace-nowrap">${tkE(s.name)}</td>${ks.map(k => { const r = tkRes(s.id, k); return `<td class="text-center">${r.n ? r.avg.toFixed(2) : '-'} ${tkBadge(r.huruf)}<div class="text-[10px] text-slate-400">${r.n}/${tkCP(k).length} CP</div></td>`; }).join('')}</tr>`).join('');
+    return `<div class="flex items-center mb-2"><p class="text-xs text-slate-500">Konversi: rata-rata nilai 1–4 dibulatkan → 4 = A, 3 = B, 2 = C, 1 = D.</p><button onclick="tkXls()" class="tkb ml-auto">⬇ Ekspor Excel</button></div><table class="tkt"><thead><tr><th>No</th><th>Nama</th>${ks.map(k => `<th>${TKM[k]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function tkXls() {
+    const ks = Object.keys(TKM), a = [['No', 'Nama', ...ks.flatMap(k => [TKM[k] + ' (rata-rata)', TKM[k] + ' (predikat)'])]];
+    appState.students.forEach((s, i) => a.push([i + 1, s.name, ...ks.flatMap(k => { const r = tkRes(s.id, k); return [r.n ? +r.avg.toFixed(2) : '', r.huruf]; })]));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), 'Rekap'); XLSX.writeFile(wb, `Rekap_TK${tkKel()}_Sem${tkSem()}.xlsx`);
+}
+/* ---- Catatan, kehadiran, pertumbuhan ---- */
+function tkVCatat() {
+    const st = appState.students; if (!st.length) return tkEmpty;
+    const I = (id, f, w) => `<input value="${tkE(tkEx(id)[f] || '')}" onchange="tkX('${id}','${f}',this.value)" class="tki ${w} text-center">`, T = (id, f) => `<textarea rows="2" onchange="tkX('${id}','${f}',this.value)" class="tki w-64">${tkE(tkEx(id)[f] || '')}</textarea>`;
+    return `<p class="text-xs text-slate-500 mb-2">Data semester ${tkSem()}. Kehadiran dalam hari; BB (kg), TB &amp; Lingkar Kepala (cm).</p><table class="tkt"><thead><tr><th>No</th><th>Nama</th><th>Sakit</th><th>Ijin</th><th>Alpa</th><th>BB</th><th>TB</th><th>LK</th><th>Catatan Guru</th><th>Komentar Orang Tua</th></tr></thead><tbody>${st.map((s, i) => `<tr><td class="tkc">${i + 1}</td><td class="whitespace-nowrap">${tkE(s.name)}</td>${['s', 'i', 'a', 'bb', 'tb', 'lk'].map(f => `<td>${I(s.id, f, 'w-14')}</td>`).join('')}<td>${T(s.id, 'cg')}</td><td>${T(s.id, 'ok')}</td></tr>`).join('')}</tbody></table>`;
+}
+function tkX(id, f, v) { tkEx(id)[f] = v.trim(); tkSave(); }
+/* ---- Cetak ---- */
+function tkVCetak() {
+    const st = appState.students, m = appState.meta;
+    return `<div class="grid md:grid-cols-4 gap-3 mb-3"><div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Siswa</label><select onchange="TKSEL=this.value;renderTK()" class="tki w-full">${st.map(s => `<option value="${s.id}" ${s.id === TKSEL ? 'selected' : ''}>${tkE(s.name)}</option>`).join('')}</select></div>
+<div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Tempat, tanggal rapor</label><input value="${tkE(tkD().tgl)}" onchange="tkD().tgl=this.value;tkSave();renderTK()" class="tki w-full" placeholder="Kab. Jember, 23 Desember 2026"></div>
+<div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Nama guru kelas</label><input value="${tkE(m.teacherName)}" onchange="appState.meta.teacherName=this.value;tkSave();renderTK()" class="tki w-full"></div>
+<div class="md:col-span-2"><label class="text-xs font-semibold text-slate-600">Nama kepala sekolah</label><input value="${tkE(m.principalName)}" onchange="appState.meta.principalName=this.value;tkSave();renderTK()" class="tki w-full"></div></div>
+<div class="flex flex-wrap gap-2 mb-4"><button onclick="tkPrint('one')" class="tkb tkb-p">🖨️ Cetak rapor siswa ini</button><button onclick="tkPrint('all')" class="tkb">🖨️ Cetak rapor semua siswa</button><button onclick="tkPrint('cover1')" class="tkb">📕 Sampul &amp; biodata siswa ini</button><button onclick="tkPrint('coverall')" class="tkb">📕 Sampul &amp; biodata semua</button></div>
+<p class="text-xs text-slate-500 mb-2">Pratinjau rapor (nama sekolah &amp; logo diatur lewat tombol Pengaturan):</p>${st.length ? `<div class="tkp tk-prev">${tkRapor(TKSEL)}</div>` : tkEmpty}`;
+}
+function tkPrint(mode) {
+    const st = appState.students; if (!st.length) { showToast('Belum ada siswa.', 'error'); return; }
+    const one = mode === 'one' || mode === 'cover1', ids = one ? [TKSEL || st[0].id] : st.map(s => s.id);
+    $id('tk-print').innerHTML = ids.map(i => mode.startsWith('cover') ? tkCover(i) + tkBiodata(i) : tkRapor(i)).join('');
+    document.body.classList.add('tk-printing'); setTimeout(() => window.print(), 250);
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('tk-printing'));
+const tkKop = () => { const m = appState.meta; return `<div class="kop">${m.logo ? `<img src="${m.logo}" alt="">` : ''}<div><div class="k1">PENDIDIKAN ANAK USIA DINI (PAUD)</div><div class="k2">${tkE(m.schoolName)}</div><div class="k3">${tkE(m.schoolAddress)}${m.npsn ? '<br>NPSN : ' + tkE(m.npsn) : ''}</div></div></div>`; };
+function tkRapor(id) {
+    const s = tkStu(id), x = tkEx(id), m = appState.meta, pan = tkPan(id), kel = tkKel();
+    const sec = (k, n) => {
+        const r = tkRes(id, k), nm = TKM[k], L = (t, a) => `<div class="lb">${t}</div><div class="tx">${a.length ? a.map(tkE).join(', ') + '.' : '-'}</div>`;
+        const op = r.huruf === 'D' ? 'masih memerlukan bimbingan dan stimulasi' : 'sudah menunjukkan perkembangan yang ' + TKV[r.huruf];
+        return `<div class="sec"><div class="sh"><span>${n}. ${tkE(nm.toUpperCase())}</span><span>Predikat: <b>${r.huruf || '-'}</b>${r.huruf ? ' (' + TKN[r.huruf] + ')' : ''}</span></div>${r.n ? `<div class="tx">Pada semester ini perkembangan aspek ${tkE(nm)} ananda ${tkE(pan)} ${op}. Hal ini dapat terlihat dari kegiatan-kegiatan dan dari beberapa tujuan pembelajaran yang telah dilakukan ananda.</div>${L('Hal yang sudah muncul yaitu:', r.sudah)}${L('Hal yang mulai muncul yaitu:', r.mulai)}${L('Hal yang belum muncul yaitu:', r.belum)}` : '<div class="tx">Penilaian belum diisi.</div>'}</div>`;
+    };
+    const tgl = tkD().tgl || '..........................., ..................';
+    return `<div class="tk-page">${tkKop()}<div class="jd">LAPORAN HASIL BELAJAR INTRAKURIKULER</div>
+<table class="idt"><tr><td>Nama Peserta Didik</td><td>: <b>${tkE(s.name)}</b></td><td>Semester</td><td>: ${tkSem()}</td></tr><tr><td>NIS/NISN</td><td>: ${tkE([s.nis, s.nisn].filter(Boolean).join(' / '))}</td><td>Tahun Pelajaran</td><td>: ${tkE(m.academicYear)}</td></tr><tr><td>Kelas/Fase</td><td>: ${tkE(appState.activeRombel)} / TK/PAUD ${kel}</td><td></td><td></td></tr></table>
+${sec('agama', 'A')}${sec('jati', 'B')}${sec('lit', 'C')}
+<div class="sec"><div class="sh"><span>D. CATATAN GURU</span></div><div class="box">${tkE(x.cg || '')}</div></div>
+<div class="sec"><div class="sh"><span>E. KOMENTAR ORANG TUA</span></div><div class="box">${tkE(x.ok || '')}</div></div>
+<div class="sec"><div class="two"><table class="mini"><tr><th colspan="3" style="text-align:left">Ketidakhadiran</th></tr><tr><td>Sakit</td><td>${tkE(x.s || '-')}</td><td>hari</td></tr><tr><td>Ijin</td><td>${tkE(x.i || '-')}</td><td>hari</td></tr><tr><td>Tanpa keterangan</td><td>${tkE(x.a || '-')}</td><td>hari</td></tr></table>
+<table class="mini"><tr><th colspan="3" style="text-align:left">Pertumbuhan Anak</th></tr><tr><td>Berat Badan</td><td>${tkE(x.bb || '-')}</td><td>kg</td></tr><tr><td>Tinggi Badan</td><td>${tkE(x.tb || '-')}</td><td>cm</td></tr><tr><td>Lingkar Kepala</td><td>${tkE(x.lk || '-')}</td><td>cm</td></tr></table></div></div>
+<div class="ttd"><div class="tt1"><div>Mengetahui:</div><div>Orang Tua,</div><div class="sp"></div><div>( ................................ )</div></div><div class="tt1"><div>${tkE(tgl)}</div><div>Guru Kelas ${tkE(appState.activeRombel)}</div><div class="sp"></div><div><b><u>${tkE(m.teacherName)}</u></b></div></div></div>
+<div class="ttd c"><div class="tt1"><div>Kepala Sekolah,</div><div class="sp"></div><div><b><u>${tkE(m.principalName)}</u></b></div></div></div>
+<div class="leg">Keterangan predikat: A = Sangat Berkembang (skor 4) • B = Berkembang Sesuai Harapan (3) • C = Mulai Berkembang (2) • D = Belum Berkembang (1)</div></div>`;
+}
+function tkCover(id) {
+    const s = tkStu(id), m = appState.meta;
+    return `<div class="tk-page cover"><div class="cv1">LAPORAN</div><div class="cv1">HASIL PERKEMBANGAN ANAK DIDIK</div><div class="cv2">KELOMPOK ${tkKel()}</div>${m.logo ? `<img class="cvl" src="${m.logo}" alt="">` : '<div style="height:60mm"></div>'}<div class="cv3">Nama Peserta Didik</div><div class="cvn">${tkE(s.name)}</div><div class="cv3">NISN</div><div class="cvn">${tkE(s.nisn || '-')}</div><div class="cvs">${tkE(m.schoolName)}<br>${tkE(m.schoolAddress)}</div></div>`;
+}
+function tkBiodata(id) {
+    const s = tkStu(id), b = tkBio(id), m = appState.meta, R = [['Nama Peserta Didik', s.name], ['Nama Panggilan', tkPan(id)], ['NIS / NISN', [s.nis, s.nisn].filter(Boolean).join(' / ')], ['Jenis Kelamin', b.jk === 'L' ? 'Laki-laki' : b.jk === 'P' ? 'Perempuan' : ''], ['Tempat, Tanggal Lahir', [b.tl, b.ttl].filter(Boolean).join(', ')], ['Agama', b.agama], ['Alamat Peserta Didik', b.alamat], ['Nama Ayah', b.ayah], ['Nama Ibu', b.ibu], ['Pekerjaan Ayah', b.pkA], ['Pekerjaan Ibu', b.pkI], ['Kelompok / Fase', `TK/PAUD ${tkKel()}`]];
+    return `<div class="tk-page"><div class="jd" style="margin-top:6mm">KETERANGAN TENTANG PESERTA DIDIK</div><table class="idt bio">${R.map(([a, v], i) => `<tr><td style="width:8mm">${i + 1}.</td><td style="width:55mm">${a}</td><td>: ${tkE(v || '')}</td></tr>`).join('')}</table><div class="ttd c" style="margin-top:14mm"><div class="tt1"><div>${tkE(tkD().tgl || '...........................')}</div><div>Kepala Sekolah,</div><div class="sp"></div><div><b><u>${tkE(m.principalName)}</u></b></div></div></div></div>`;
+}
+
     </script>
     <script>
         (function () {
@@ -3459,5 +3662,6 @@
             });
         })();
     </script>
+    <div id="tk-print" class="tkp"></div>
 </body>
 </html>
